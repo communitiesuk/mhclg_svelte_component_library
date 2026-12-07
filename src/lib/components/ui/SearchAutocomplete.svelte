@@ -271,7 +271,7 @@
           return;
         }
 
-        const lowerQuery = query.trim().toLowerCase();
+        const lowerQuery = query.toLowerCase();
 
         if (prefixMatchOnly) {
           // Only show suggestions that start with the query

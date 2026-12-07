@@ -580,7 +580,7 @@
 
           const wasAccepted =
             autocompleteInputElement.dataset.autocompleteAccepted === "true";
-          const value = normaliseQuery(autocompleteInputElement.value ?? "");
+          const value = autocompleteInputElement.value?.trim();
 
 
           if (value && !wasAccepted) {

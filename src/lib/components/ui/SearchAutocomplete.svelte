@@ -477,7 +477,19 @@
         defaultValue: defaultValue,
         placeholder: placeholder,
         required: required,
-        tNoResults: tNoResults,
+        tNoResults: () => {
+          const input = containerElement?.querySelector<HTMLInputElement>(
+                  ".gem-c-search-with-autocomplete__input"
+          );
+
+          const query = normaliseQuery(input?.value ?? "");
+
+          if (trimSearchQuery && query.length < minLength) {
+            return tooShort(minLength);
+          }
+
+          return tNoResults();
+        },
         tAssistiveHint: tAssistiveHint,
         menuAttributes: menuAttributes,
         menuClasses: menuClasses,

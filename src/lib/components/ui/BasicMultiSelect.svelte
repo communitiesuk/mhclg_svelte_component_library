@@ -583,7 +583,7 @@
    */
   :global(.gem-c-select-with-search.dropdown-overlay) {
     position: relative;
-    z-index: 1000;
+    z-index: auto;
   }
 
   :global(.gem-c-select-with-search.dropdown-overlay)

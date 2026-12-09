@@ -46,7 +46,11 @@
       { rowData, label: label, chartHeight: chartHeight, moreInfo: moreInfo },
     ],
     markerStyles = { all: {} },
+    hoveredMarker = $bindable(undefined),
     assignMarkerTier = (tier, el) => {
+      if (tier === "hover") {
+        return [hoveredMarker].includes(el.area_cd);
+      }
       return true;
     },
     interactiveMarkers = true,
@@ -68,6 +72,9 @@
     },
     onMouseEnterMarker = (event, marker, markerId, rect) => {
       activeMarkerId = marker;
+      if (hoveredMarker !== marker) {
+        hoveredMarker = marker;
+      }
       if (container) {
         const bounds = container.getBoundingClientRect();
         currentMousePosition = [
@@ -87,6 +94,7 @@
     },
     onMouseLeaveMarker = (event, marker, dataId) => {
       activeMarkerId = null;
+      hoveredMarker = null;
     },
     activeMarkerId = $bindable(undefined),
     distribution = [],
@@ -528,7 +536,7 @@
           ></Axis>
         {/if}
         {#each Object.entries(positionChart.rowData) as [tier, points]}
-          {#each points as rowValue, i}
+          {#each [...points, ...(hoveredMarker ? [hoveredMarker] : [])] as rowValue, i}
             {#if rowValue.value != null && !isNaN(Number(rowValue.value))}
               {@const markerId = "marker-" + rowValue.value}
               <g
@@ -568,7 +576,9 @@
                       : rowValue.color}
                     stroke-width={rowValue.markerRadius * 7}
                     opacity={0}
-                    pointer-events={rowValue.pointerEvents}
+                    pointer-events={hoveredMarker === rowValue
+                      ? "none"
+                      : rowValue.pointerEvents}
                   ></line>
                   <line
                     x1={0}

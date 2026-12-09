@@ -444,7 +444,7 @@
               refY="3"
               orient="auto"
               markerUnits="strokeWidth"
-              opacity={dimmedOpacity}
+              opacity={1}
             >
               <path d="M 0 0 L 6 3 L 0 6 z" fill={thisAnnotationColor}></path>
             </marker>

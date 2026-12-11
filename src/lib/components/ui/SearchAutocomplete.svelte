@@ -57,6 +57,7 @@
     prefixMatchOnly?: boolean; // Only show suggestions that start with the query (better for hint behavior)
     autoFocusSubmitOnSelection?: boolean; // Auto-focus submit button when selection is confirmed
     allowFreeTextSubmission?: boolean; // Treat free-typed input as confirmed when submitted (works with or without form)
+    trimSearchQuery?: boolean;
   };
 
   let {
@@ -96,6 +97,7 @@
     prefixMatchOnly = false, // Default to false - show all matches
     autoFocusSubmitOnSelection = false, // Default to false - don't auto-focus by default
     allowFreeTextSubmission = false, // Default to false - only confirmed suggestions submit
+    trimSearchQuery = false,
     ...restSearchProps // Other props for the base Search component
   }: Props = $props();
 
@@ -139,6 +141,9 @@
   function tooShort(min: number) {
     return `Enter ${min} or more characters for suggestions`;
   }
+
+  const normaliseQuery = (query: string) =>
+          trimSearchQuery ? query.trim() : query;
 
   // --- Lifecycle & Autocomplete Initialisation ---
   onMount(async () => {
@@ -335,25 +340,34 @@
         currentSourceProperty = source_property;
       }
 
-      // If sourceSelector is provided, create a dynamic source function
-      const dynamicSourceFunction = sourceSelector
-        ? (query: string, populateResults: (results: Suggestion[]) => void) => {
-            const selectedSource = sourceSelector(query, options || []);
+      const finalSourceFunction = (
+              query: string,
+              populateResults: (results: Suggestion[]) => void
+      ) => {
+        const searchQuery = normaliseQuery(query);
 
-            // Handle invalid returns by falling back to default logic
-            if (selectedSource === "api") {
-              getResultsFromApi(query, populateResults);
-            } else if (selectedSource === "options") {
-              getResultsFromOptions(query, populateResults);
-            } else {
-              // Fall back to default logic if invalid return value
-              sourceFunction(query, populateResults);
-            }
+        if (
+                trimSearchQuery &&
+                query !== searchQuery &&
+                searchQuery.length < minLength
+        ) {
+          populateResults([]);
+          return;
+        }
+        if (sourceSelector) {
+          const selectedSource = sourceSelector(searchQuery, options || []);
+
+          if (selectedSource === "api") {
+            getResultsFromApi(searchQuery, populateResults);
+          } else if (selectedSource === "options") {
+            getResultsFromOptions(searchQuery, populateResults);
+          } else {
+            sourceFunction(searchQuery, populateResults);
           }
-        : null;
-
-      // Use dynamic source if available, otherwise fall back to original logic
-      const finalSourceFunction = dynamicSourceFunction || sourceFunction;
+        } else {
+          sourceFunction(searchQuery, populateResults);
+        }
+      };
 
       // Define suggestion template function (sanitize and highlight)
       const suggestionTemplate = (result: Suggestion): string => {
@@ -367,7 +381,9 @@
         const inputElement = containerElement?.querySelector(
           ".gem-c-search-with-autocomplete__input",
         ) as HTMLInputElement | null; // Find the specific input
-        const currentInputValue = inputElement?.value?.toLowerCase() || ""; // Get its value
+        const currentInputValue = normaliseQuery(
+                inputElement?.value || ""
+        ).toLowerCase();
 
         const index = currentInputValue
           ? sanitizedResult.toLowerCase().indexOf(currentInputValue)
@@ -457,11 +473,23 @@
         autoselect: autoselect,
         hintClasses: hideHint ? "hidden-hint" : "",
         confirmOnBlur: confirmOnBlur,
-        showNoOptionsFound: showNoOptionsFound,
+        showNoOptionsFound: trimSearchQuery ? false : showNoOptionsFound,
         defaultValue: defaultValue,
         placeholder: placeholder,
         required: required,
-        tNoResults: tNoResults,
+        tNoResults: () => {
+          const input = containerElement?.querySelector<HTMLInputElement>(
+                  ".gem-c-search-with-autocomplete__input"
+          );
+
+          const query = normaliseQuery(input?.value ?? "");
+
+          if (trimSearchQuery && query.length < minLength) {
+            return tooShort(minLength);
+          }
+
+          return tNoResults();
+        },
         tAssistiveHint: tAssistiveHint,
         menuAttributes: menuAttributes,
         menuClasses: menuClasses,
@@ -493,7 +521,8 @@
           );
         // Listen for input changes on the autocomplete field
         on(autocompleteInputElement, "input", () => {
-          const val = autocompleteInputElement.value;
+          const val = normaliseQuery(autocompleteInputElement.value);
+
 
           // Reset isSubmitting flag when user starts typing again
           if (isSubmitting) {
@@ -564,6 +593,7 @@
           const wasAccepted =
             autocompleteInputElement.dataset.autocompleteAccepted === "true";
           const value = autocompleteInputElement.value?.trim();
+
 
           if (value && !wasAccepted) {
             selectedValue = value;

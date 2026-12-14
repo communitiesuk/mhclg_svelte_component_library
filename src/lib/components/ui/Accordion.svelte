@@ -299,6 +299,7 @@
 </div>
 
 <style>
+  /* Custom accordion icon */
   .govuk-accordion__custom-icon {
     display: inline-block;
     vertical-align: middle;
@@ -306,25 +307,14 @@
     margin-right: 0.35rem;
   }
 
-  [data-role="button-circle-unselected"] {
-    fill: #0b0c0c;
-    stroke: #0b0c0c;
-    stroke-width: 1.5;
-  }
-
+  [data-role="button-circle-unselected"],
   [data-role="button-circle-selected"] {
     fill: #0b0c0c;
     stroke: #0b0c0c;
     stroke-width: 1.5;
   }
 
-  [data-role="button-path-unselected"] {
-    stroke: #0b0c0c;
-    stroke-width: 2;
-    fill: none;
-    stroke-linecap: round;
-  }
-
+  [data-role="button-path-unselected"],
   [data-role="button-path-selected"] {
     stroke: #0b0c0c;
     stroke-width: 2;
@@ -332,26 +322,20 @@
     stroke-linecap: round;
   }
 
-  [data-role="button-rect-unselected"] {
-    fill: #0b0c0c;
-  }
-
+  [data-role="button-rect-unselected"],
   [data-role="button-rect-selected"] {
     fill: #0b0c0c;
   }
 
-  /* Alternative style mode */
+  /* Lightweight accordion */
   .govuk-accordion--download-style {
     background: #f8f8f8;
     padding: 0.75rem 1rem;
     border: 1px solid #e0e0e0;
   }
 
-  .govuk-accordion--download-style.govuk-accordion {
-    border-bottom: 0;
-  }
-
-  .govuk-accordion--download-style .govuk-accordion__section {
+  .govuk-accordion--download-style .govuk-accordion__section,
+  .govuk-accordion--download-style .govuk-accordion__section--expanded {
     border-bottom: 1px solid #b1b4b6;
   }
 
@@ -386,8 +370,8 @@
   }
 
   .govuk-accordion--download-style
-    .govuk-accordion__section-content
-    .govuk-body {
+  .govuk-accordion__section-content
+  .govuk-body {
     padding-top: 0;
     margin-top: 0;
   }

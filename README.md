@@ -143,6 +143,8 @@ git push && git push --tags
 - `git push`: Pushes the version commit.
 - `git push --tags`: Pushes the newly created version tag.
 
+Note: if you're doing this on a branch, it's best to publish the branch first, then run `git push && git push --tags`
+
 ## 4. Create a GitHub Release
 
 1. Go to the GitHub repository

@@ -45,11 +45,12 @@
     allData = [
       { rowData, label: label, chartHeight: chartHeight, moreInfo: moreInfo },
     ],
-    markerStyles = { all: {} },
+    markerStyles = { all: {}, hovered: {} },
     hoveredMarker = $bindable(undefined),
     assignMarkerTier = (tier, el) => {
-      if (tier === "hover") {
-        return [hoveredMarker].includes(el.area_cd);
+      if (tier === "hovered") {
+        console.log("HOVERED", el);
+        return true;
       }
       return true;
     },
@@ -173,35 +174,28 @@
 
   let allDataNormalized = $derived(
     allData.map((chart) => {
-      // create a container for tiered rowData
       const tieredRowData = {};
 
       chart.rowData.forEach((r, idx) => {
-        // find the first matching tier
-        const tier = Object.keys(markerStyles).find((t) =>
-          assignMarkerTier(t, chart, r, idx),
-        );
+        Object.keys(markerStyles).forEach((tier) => {
+          if (!assignMarkerTier(tier, chart, r, idx)) return;
 
-        // merge baseRow + tier style + original point
-        const styledPoint = {
-          ...baseRow,
-          ...(tier ? markerStyles[tier] : {}),
-          ...r,
-        };
+          const styledPoint = {
+            ...baseRow,
+            ...markerStyles[tier],
+            ...r,
+          };
 
-        // initialize array if needed
-        if (!tieredRowData[tier]) tieredRowData[tier] = [];
-
-        tieredRowData[tier].push(styledPoint);
+          if (!tieredRowData[tier]) tieredRowData[tier] = [];
+          tieredRowData[tier].push(styledPoint);
+        });
       });
 
-      return {
-        ...baseChart,
-        ...chart,
-        rowData: tieredRowData,
-      };
+      return { ...baseChart, ...chart, rowData: tieredRowData };
     }),
   );
+
+  $inspect({ allDataNormalized });
 
   let moreInfoTogglesArray = $state(
     Array.from({ length: options.length }, () => false),

@@ -347,8 +347,8 @@
     border: 1px solid #e0e0e0;
   }
 
-  .govuk-accordion--download-style.govuk-accordion {
-    border-bottom: 0;
+  .govuk-accordion--download-style .govuk-accordion__section {
+    border-bottom: 1px solid #b1b4b6;
   }
 
   .govuk-accordion--download-style .govuk-accordion__section {

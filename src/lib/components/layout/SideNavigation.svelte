@@ -46,6 +46,7 @@
   // Check if JavaScript is enabled on mount
   onMount(() => {
     isJsEnabled = true;
+
     // Initialize mobileClosed based on initial state
     mobileClosed = isJsEnabled && !expanded && !mobile.disabled;
   });
@@ -54,6 +55,7 @@
   function toggleSideNavigation(event: Event) {
     event.preventDefault();
     expanded = !expanded;
+
     // Update mobileClosed when expanded changes
     mobileClosed = isJsEnabled && !expanded && !mobile.disabled;
   }
@@ -61,18 +63,19 @@
 
 {#if !mobile.disabled}
   <button
-    class="dwp-side-navigation__button"
-    data-module="dwp-side-navigation"
-    data-target="dwp-side-navigation-panel"
-    aria-expanded={expanded}
-    onclick={toggleSideNavigation}
+          class="dwp-side-navigation__button"
+          data-module="dwp-side-navigation"
+          data-target="dwp-side-navigation-panel"
+          aria-expanded={expanded}
+          onclick={toggleSideNavigation}
   >
     <span class="dwp-side-navigation__section-toggle-focus">
       <span
-        class="dwp-side-navigation__chevron {expanded
+              class="dwp-side-navigation__chevron {expanded
           ? 'dwp-side-navigation__chevron--down'
           : ''}"
       ></span>
+
       <span class="dwp-side-navigation__section-toggle-text">
         {expanded ? mobile.hideButtonText : mobile.showButtonText}
       </span>
@@ -81,43 +84,47 @@
 {/if}
 
 <nav
-  class="dwp-side-navigation {mobileClosed
+        class="dwp-side-navigation {mobileClosed
     ? 'dwp-side-navigation--mobile'
     : ''}"
-  aria-label={ariaLabel}
+        aria-label={ariaLabel}
 >
   <ul class="dwp-side-navigation__list">
     {#each items as item}
       {@const currentSection = item.href && item.href === selectedItem}
       {@const selected = selectedSubItem || selectedItem}
+
       <li
-        class="dwp-side-navigation__item{currentSection
+              class="dwp-side-navigation__item{currentSection
           ? ' dwp-side-navigation__item--selected'
           : ''}"
       >
         <a
-          id={item.id}
-          href={item.href}
-          class="dwp-side-navigation__link{selected === item.href
+                id={item.id}
+                href={item.href}
+                class="govuk-link dwp-side-navigation__link{selected === item.href
             ? ' dwp-side-navigation__link--selected'
             : ''}"
-          aria-current={selected === item.href ? "true" : undefined}
+                aria-current={selected === item.href ? "page" : undefined}
         >
           {item.text}
         </a>
+
         {#if currentSection && item.subItems && item.subItems.length > 0}
           <ul
-            class="dwp-side-navigation__list dwp-side-navigation__list--sub-item"
+                  class="dwp-side-navigation__list dwp-side-navigation__list--sub-item"
           >
             {#each item.subItems as subItem}
               <li class="dwp-side-navigation__sub-item">
                 <a
-                  id={subItem.id}
-                  href={subItem.href}
-                  class="dwp-side-navigation__link{selected === subItem.href
+                        id={subItem.id}
+                        href={subItem.href}
+                        class="govuk-link dwp-side-navigation__link{selected === subItem.href
                     ? ' dwp-side-navigation__link--selected'
                     : ''}"
-                  aria-current={selected === subItem.href ? "true" : undefined}
+                        aria-current={selected === subItem.href
+                    ? "page"
+                    : undefined}
                 >
                   {subItem.text}
                 </a>
@@ -157,40 +164,29 @@
   @media (max-width: 767px) {
     .dwp-side-navigation__button {
       padding: var(--govuk-spacing-2, 10px) var(--govuk-spacing-2, 10px)
-        var(--govuk-spacing-2, 10px) 0;
+      var(--govuk-spacing-2, 10px) 0;
     }
   }
 
-  .dwp-side-navigation__button:hover {
-    color: #0b0c0c;
-    background: #f3f2f1;
-  }
-
-  .dwp-side-navigation__button:hover .dwp-side-navigation__chevron {
+  .dwp-side-navigation__button:hover
+  .dwp-side-navigation__chevron {
     color: #0b0c0c;
     background: #0b0c0c;
   }
 
-  .dwp-side-navigation__button:hover .dwp-side-navigation__chevron::after {
+  .dwp-side-navigation__button:hover
+  .dwp-side-navigation__chevron::after {
     color: #f3f2f1;
   }
 
-  .dwp-side-navigation__button:focus {
-    outline: 3px solid transparent;
-    color: #0b0c0c;
-    background-color: #ffdd00;
-    box-shadow:
-      0 -2px #ffdd00,
-      0 4px #0b0c0c;
-    text-decoration: none;
-  }
-
-  .dwp-side-navigation__button:focus .dwp-side-navigation__chevron {
+  .dwp-side-navigation__button:focus
+  .dwp-side-navigation__chevron {
     color: #0b0c0c;
     background: #0b0c0c;
   }
 
-  .dwp-side-navigation__button:focus .dwp-side-navigation__chevron::after {
+  .dwp-side-navigation__button:focus
+  .dwp-side-navigation__chevron::after {
     color: #ffdd00;
   }
 
@@ -257,9 +253,11 @@
   }
 
   .dwp-side-navigation__item--selected {
-    margin: var(--govuk-spacing-2, 10px) 0 var(--govuk-spacing-1, 5px) -14px;
-    padding: var(--govuk-spacing-1, 5px) 0 var(--govuk-spacing-1, 5px)
-      var(--govuk-spacing-2, 10px);
+    margin: var(--govuk-spacing-2, 10px) 0
+    var(--govuk-spacing-1, 5px) -14px;
+    padding: var(--govuk-spacing-1, 5px) 0
+    var(--govuk-spacing-1, 5px)
+    var(--govuk-spacing-2, 10px);
     border-left: 4px solid var(--govuk-link-colour, #1d70b8);
     background-color: #f3f2f1;
   }
@@ -277,22 +275,6 @@
 
   .dwp-side-navigation__link {
     font-size: 16px;
-    text-decoration: none;
-    color: var(--govuk-link-colour, #1d70b8);
-  }
-
-  .dwp-side-navigation__link:hover {
-    color: #003078;
-    text-decoration: underline;
-  }
-
-  .dwp-side-navigation__link:focus {
-    outline: 3px solid transparent;
-    color: #0b0c0c;
-    background-color: #ffdd00;
-    box-shadow:
-      0 -2px #ffdd00,
-      0 4px #0b0c0c;
     text-decoration: none;
   }
 

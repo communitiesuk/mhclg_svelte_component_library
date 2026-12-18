@@ -236,39 +236,6 @@
         category: "Accordion Toggle Options",
         value: true,
       },
-      {
-        name: "useLightweightAccordionStyles",
-        category: "Accordion Toggle Options",
-        value: false,
-        description: {
-          markdown: true,
-          arr: [
-            `Set to <code>true</code> to apply a lighter-weight, download-style visual treatment to the accordion (adds the <code>govuk-accordion--download-style</code> class).`,
-          ],
-        },
-      },
-      {
-        name: "useCustomSectionIcon",
-        category: "Accordion Toggle Options",
-        value: false,
-        description: {
-          markdown: true,
-          arr: [
-            `Set to <code>true</code> to render a custom icon for each section's show/hide toggle instead of the default GOV.UK chevron.`,
-          ],
-        },
-      },
-      {
-        name: "openSections",
-        category: "Accordion Toggle Options",
-        isProp: false,
-        description: {
-          markdown: true,
-          arr: [
-            `An array of section <code>id</code>s which should be expanded on initial render. Cannot be configured via this UI.`,
-          ],
-        },
-      },
     ]),
   );
 

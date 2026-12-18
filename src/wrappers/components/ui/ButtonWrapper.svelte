@@ -216,41 +216,6 @@
         },
         rows: 5,
       },
-      {
-        name: "noPadding",
-        category: "Input props",
-        value: false,
-        description: {
-          markdown: true,
-          arr: [
-            `Set to <code>true</code> to remove the default padding wrapper around the <code>${pageName}</code>.`,
-          ],
-        },
-      },
-      {
-        name: "direction",
-        category: "Input props",
-        value: null,
-        description: {
-          markdown: true,
-          arr: [
-            `Only used when <code>buttonType</code> is set to <code>table header</code>. Controls which sort icon is shown - must be one of <code>"ascending"</code>, <code>"descending"</code> or <code>null</code>.`,
-          ],
-        },
-        visible: { name: "buttonType", value: "table header" },
-      },
-      {
-        name: "disabled",
-        category: "Input props",
-        value: false,
-        description: {
-          markdown: true,
-          arr: [
-            `Only used when <code>buttonType</code> is set to <code>table header</code>. Set to <code>true</code> to disable the button.`,
-          ],
-        },
-        visible: { name: "buttonType", value: "table header" },
-      },
     ]),
   );
 

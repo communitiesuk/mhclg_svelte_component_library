@@ -1,62 +1,32 @@
-export const basicMasthead = `
+export const codeBlock1 = `
 <script>
-  import Masthead from "$lib/components/ui/Masthead.svelte";
+
+  import Template from "$lib/package-wrapping/Template.svelte";
+
 </script>
 
-<Masthead
-  title="Design your service using GOV.UK styles, components and patterns"
-  description="Use this design system to make government services consistent with GOV.UK. Learn from the research and experience of other service teams and avoid repeating work that's already been done."
-  buttonText="Get started"
-  buttonHref="/get-started/"
-/>`;
-
-export const customColorMasthead = `
-<script>
-  import Masthead from "$lib/components/ui/Masthead.svelte";
-</script>
-
-<Masthead
-  title="Apply for a licence"
-  description="Find out if you need a licence and how to apply for one online."
-  backgroundColor="#00703c"
-  textColor="#FFFFFF"
-  buttonText="Start now"
-  buttonHref="/apply/"
-  imageAlt=""
-/>`;
-
-export const noButtonMasthead = `
-<script>
-  import Masthead from "$lib/components/ui/Masthead.svelte";
-</script>
-
-<Masthead
-  title="Check the status of your application"
-  description="Track an application you've already submitted using your reference number."
-  includeButton={false}
-/>`;
-
-export const contentSnippetMasthead = `
-<script>
-  import Masthead from "$lib/components/ui/Masthead.svelte";
-</script>
-
-<Masthead
-  title="Report a problem with a service"
-  description="Tell us what went wrong so we can fix it."
-  includeButton={false}
->
-  {#snippet contentSnippet()}
-    <form class="govuk-!-margin-top-6">
-      <div class="govuk-form-group">
-        <label class="govuk-label" for="reference" style="color: #fff;">
-          Your reference number
-        </label>
-        <input class="govuk-input govuk-input--width-10" id="reference" name="reference" type="text" style="color: #0b0c0c;" />
-      </div>
-      <button class="govuk-button govuk-button--inverse" data-module="govuk-button">
-        Continue
-      </button>
-    </form>
-  {/snippet}
-</Masthead>`;
+<Template
+checkboxProp={true}
+dropdownProp="Dragonfruit"
+jsObjectProp={[
+  {
+    name: "Borussia Dortmund",
+    country: "Germany",
+    color: "#fdff7d",
+  },
+  { name: "Liverpool FC", country: "UK", color: "#f59fad" },
+  {
+    name: "SSC Napoli",
+    country: "Italy",
+    color: "#69bfff",
+  },
+  {
+    name: "S.L. Benfica",
+    country: "Portugal",
+    color: "#ff8c96",
+  },
+]}
+functionProp={function (event, pokemon) {
+  window.alert("Example 1 functionProp has been triggered.");
+}}
+></Template>`;

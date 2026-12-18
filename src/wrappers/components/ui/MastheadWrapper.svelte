@@ -287,55 +287,6 @@
           ],
         },
       },
-      {
-        name: "imgMarginTop",
-        category: "Visual",
-        value: "15px",
-        description: {
-          markdown: true,
-          arr: [`Sets the top margin of the illustration image.`],
-        },
-      },
-      {
-        name: "paddingTop",
-        category: "Visual",
-        value: "30px",
-        description: {
-          markdown: true,
-          arr: [`Sets the top padding of the masthead.`],
-        },
-      },
-      {
-        name: "paddingBottom",
-        category: "Visual",
-        value: "30px",
-        description: {
-          markdown: true,
-          arr: [`Sets the bottom padding of the masthead.`],
-        },
-      },
-      {
-        name: "titlePaddingTop",
-        category: "Visual",
-        value: false,
-        description: {
-          markdown: true,
-          arr: [
-            `Set to <code>true</code> to add top padding above the title.`,
-          ],
-        },
-      },
-      {
-        name: "contentSnippet",
-        category: "Content",
-        isProp: false,
-        description: {
-          markdown: true,
-          arr: [
-            `An optional Svelte Snippet rendered instead of the default <code>title</code>/<code>description</code>/button content. Cannot be configured via this UI - see examples for usage.`,
-          ],
-        },
-      },
     ]),
   );
 

@@ -174,17 +174,6 @@
         },
         rows: 3,
       },
-      {
-        name: "renderStringAsHTML",
-        category: "Content",
-        value: false,
-        description: {
-          markdown: true,
-          arr: [
-            `Set to <code>true</code> to render a string <code>content</code> value using <code>@html</code>, allowing HTML markup (e.g. links) within the text. Only applies when <code>content</code> is a string.`,
-          ],
-        },
-      },
     ]),
   );
 

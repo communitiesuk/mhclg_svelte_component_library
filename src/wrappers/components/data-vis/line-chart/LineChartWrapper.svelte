@@ -155,12 +155,12 @@
   let hoveredTier = $state();
   let clickedTier = $state();
 
-  let includeSeriesLabels = $state(false);
+  let includeSeriesLabels = $state(false); // add to parameterssourcearray
   let activeMarkerId = $state();
 
-  let currentMousePosition = $state();
+  let currentMousePosition = $state(); // add to parameterssourcearray
   let markerRect = $state();
-  let container = $state();
+  let container = $state(); // add to parameterssourcearray
 
   /**
    * ! Step 3 - Add your props
@@ -358,21 +358,6 @@
           "Colour palette used for lines that aren't assigned custom colours.",
       },
       {
-        name: "colorLineParams",
-        category: "Customising Lines",
-        description: {
-          markdown: true,
-          arr: [
-            `Function that assigns colour-related parameters to a line, based on its tier and index. Takes priority over <code>basicLineParams</code>. Not overridden in this demo, so the component's default (which assigns colours from the <code>colors</code> palette) is used.`,
-          ],
-        },
-        functionElements: {
-          functionAsString: `function (tier, line, lineIndex) {
-          return { pathStrokeColor: lineColorMap[line.areaCode] };
-        }`,
-        },
-      },
-      {
         name: "hoveredSeries",
         category: "Line Interactions",
         isBinded: true,
@@ -404,6 +389,8 @@
       {
         name: "nothingSelected",
         category: "Line Interactions",
+        isBinded: true,
+        value: nothingSelected,
         description:
           "Boolean. True when no line or label is hovered or clicked.",
       },
@@ -421,69 +408,6 @@
         category: "Markers",
         value: markerRect,
         description: "Dimensions of the marker that is being hovered over.",
-      },
-      {
-        name: "currentMousePosition",
-        category: "Markers",
-        value: currentMousePosition,
-        description: {
-          markdown: true,
-          arr: [
-            `The <code>[x, y]</code> position of the mouse (relative to <code>container</code>) when hovering over a marker. Used for positioning the tooltip.`,
-          ],
-        },
-      },
-      {
-        name: "seriesLabels",
-        category: "Labels",
-        isBinded: true,
-        value: includeSeriesLabels,
-        description: {
-          markdown: true,
-          arr: [
-            `Bindable boolean controlling whether series labels are shown. Note this is currently not used within the component's internal logic (the imported <code>SeriesLabel</code> component is never rendered).`,
-          ],
-        },
-      },
-      {
-        name: "container",
-        category: "Appearance",
-        isBinded: true,
-        value: container,
-        description: {
-          markdown: true,
-          arr: [
-            `A bindable reference to the containing DOM element, used to calculate marker/tooltip positioning relative to it. In practice the component immediately overwrites this with its own root element via <code>bind:this</code>.`,
-          ],
-        },
-      },
-      {
-        name: "xFloor",
-        category: "Data",
-        value: null,
-        description:
-          "Optional lower bound for the x axis domain, passed through to the x `Axis` child component.",
-      },
-      {
-        name: "xCeiling",
-        category: "Data",
-        value: null,
-        description:
-          "Optional upper bound for the x axis domain, passed through to the x `Axis` child component.",
-      },
-      {
-        name: "yFloor",
-        category: "Data",
-        value: null,
-        description:
-          "Optional lower bound for the y axis domain, passed through to the y `Axis` child component.",
-      },
-      {
-        name: "yCeiling",
-        category: "Data",
-        value: null,
-        description:
-          "Optional upper bound for the y axis domain, passed through to the y `Axis` child component.",
       },
       {
         name: "onClickSeries",
@@ -680,7 +604,7 @@
           "Background color of the chart. Also used for the 'halo' outline given to lines.",
       },
       {
-        name: "xScale",
+        name: "xFunction",
         category: "Plotting Functions",
         value: function (number) {
           return scaleLinear()
@@ -704,7 +628,7 @@
           "Function translating numerical values to x-axis position.",
       },
       {
-        name: "yScale",
+        name: "yFunction",
         category: "Plotting Functions",
         description:
           "Function translating numerical values to y-axis position.",
@@ -732,7 +656,7 @@
         },
       },
       {
-        name: "lineScale",
+        name: "lineFunction",
         category: "Plotting Functions",
         description:
           "Function that creates a line from a series of x and y values. Uses d3.line().",
@@ -753,13 +677,6 @@
         value: "y",
         description:
           "Content for the tooltip that appears when hovering over a marker. Can be a string or a snippet.",
-      },
-      {
-        name: "tooltipSnippet",
-        category: "Markers",
-        isProp: false,
-        description:
-          "Optional Svelte snippet passed through to the tooltip (`ValueLabel`) for fully custom tooltip content. Cannot be set via this demo UI.",
       },
     ]),
   );
@@ -903,9 +820,9 @@
   });
 
   let derivedParametersObject = $derived({
-    xScale: xFunction,
-    yScale: yFunction,
-    lineScale: lineFunction,
+    xFunction,
+    yFunction,
+    lineFunction,
     lineChartData,
     tieredLineParams,
     basicLineParams,
@@ -1001,16 +918,16 @@
   CUSTOMISETHIS   Create a context in which your component is commonly used (e.g. wrap chart components within SVGs). Pass through binded props separately (e.g. <Component {...parametersOnject} bind:bindedProp></Component>)
  -->
 {#snippet Component()}
-  <div class="p-8">
+  <div class="p-8" b>
     <LineChart
       {...parametersObject}
       bind:clickedSeries
       bind:hoveredSeries
-      bind:hoveredTier
-      bind:clickedTier
       bind:svgWidth
       bind:container
-      bind:seriesLabels={includeSeriesLabels}
+      bind:activeMarkerId
+      bind:markerRect
+      bind:currentMousePosition
     ></LineChart>
   </div>
 {/snippet}

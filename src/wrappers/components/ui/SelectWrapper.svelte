@@ -243,39 +243,6 @@
           ],
         },
       },
-      {
-        name: "multiple",
-        category: "Core attributes",
-        value: false,
-        description: {
-          markdown: true,
-          arr: [
-            `Set to <code>true</code> to allow multiple options to be selected. When <code>true</code>, <code>value</code> should be an array.`,
-          ],
-        },
-      },
-      {
-        name: "selectElement",
-        category: "Core attributes",
-        isProp: false,
-        description: {
-          markdown: true,
-          arr: [
-            `A bindable prop (using <code>bind:selectElement</code>) which exposes the underlying <code>&lt;select&gt;</code> DOM element. Cannot be configured via this UI.`,
-          ],
-        },
-      },
-      {
-        name: "renderRight",
-        category: "Core attributes",
-        isProp: false,
-        description: {
-          markdown: true,
-          arr: [
-            `An optional Svelte Snippet rendered to the right of the select element (e.g. an icon button). Cannot be configured via this UI - see examples for usage.`,
-          ],
-        },
-      },
 
       {
         name: "label",

@@ -249,17 +249,6 @@
           ],
         },
       },
-      {
-        name: "children",
-        category: "Content",
-        isProp: false,
-        description: {
-          markdown: true,
-          arr: [
-            `A Svelte Snippet containing the content to render within the panel. Cannot be configured via this UI - see examples for usage.`,
-          ],
-        },
-      },
     ]),
   );
 

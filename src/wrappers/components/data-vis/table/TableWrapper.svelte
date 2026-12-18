@@ -169,7 +169,7 @@
         value: data.deprivationData,
       },
       {
-        name: "metadata",
+        name: "metaData",
         category: "Data",
         visible: false,
         value: data.deprivationMetaData,

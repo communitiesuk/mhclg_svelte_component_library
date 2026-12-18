@@ -5,9 +5,6 @@
 
   let hoveredSeries = $state();
   let clickedSeries = $state();
-  let hoveredTier = $state();
-  let clickedTier = $state();
-  let activeMarkerId = $state();
   let selectedLine = $derived([hoveredSeries, clickedSeries]);
   let nothingSelected = $derived(selectedLine.every((item) => item == null));
 
@@ -42,6 +39,19 @@
     base: [colors.coral, colors.fuschia, colors.purple],
   });
 
+  let onClick = (event, dataArray, dataId) => {
+    clickedSeries = dataId;
+  };
+  let onMouseEnter = (event, dataArray, dataId) => {
+    if (hoveredSeries !== dataId) {
+      hoveredSeries = dataId;
+    }
+  };
+  let onMouseLeave = (event, dataArray, dataId) => {
+    if (hoveredSeries === dataId) {
+      hoveredSeries = null;
+    }
+  };
 
   /**
    * !  More documentation is provided on the component library's user guide page.
@@ -207,40 +217,6 @@
   let parametersSourceArray = $derived(
     addIndexAndInitalValue([
       {
-        name: "series",
-        category: "data",
-        isProp: true,
-        value: "areaCode",
-        propType: "fixed",
-        description:
-          "The key within each line's data object used to identify/distinguish that line's series.",
-      },
-      {
-        name: "x",
-        category: "data",
-        isProp: true,
-        value: "x",
-        propType: "fixed",
-        description:
-          "The key within each data point used to read the value plotted on the x axis.",
-      },
-      {
-        name: "y",
-        category: "data",
-        isProp: true,
-        value: "y",
-        propType: "fixed",
-        description:
-          "The key within each data point used to read the value plotted on the y axis.",
-      },
-      {
-        name: "dataSource",
-        category: "data",
-        isProp: false,
-        propType: "radio",
-        options: ["from base data", "custom"],
-      },
-      {
         name: "metric",
         category: "data",
         isProp: false,
@@ -250,13 +226,7 @@
       {
         name: "primaryLines",
         category: "data",
-        isProp: false,
-        description: {
-          markdown: true,
-          arr: [
-            "Not an actual prop of the Lines component. Used here to decide which lines are assigned to the <span class='italic'>primary</span> tier when building <span class='font-bold'>tieredDataObject</span>.",
-          ],
-        },
+        isProp: true,
         value: [
           "E07000224",
           "E07000225",
@@ -286,8 +256,8 @@
         description: {
           markdown: true,
           arr: [
-            "Calculated here based on the selected metric.",
-            "Used to build <span class='font-bold'>dataArray</span> when dataSource is set to <span class='italic'>'from base data'</span>.",
+            "Calculated here based on the selected metric and area.",
+            "Passed to the Line component as <span class='font-bold'>dataArray</span> when dataSource is set to <span class='italic'>'from base data'</span>.",
           ],
         },
       },
@@ -295,73 +265,31 @@
         name: "dataArray",
         category: "data",
         visible: false,
-        description: {
-          markdown: true,
-          arr: [
-            "An array of line objects (one per series), each containing <span class='font-bold'>data</span> (the array of points for that line) plus the identifying <span class='font-bold'>series</span> key value.",
-            "Used internally to build <span class='font-bold'>tieredDataObject</span>, which is the prop actually passed to Lines.",
-          ],
-        },
       },
       {
         name: "tieredDataObject",
         category: "data",
-        isProp: true,
-        isRequired: true,
         visible: false,
-        description: {
-          markdown: true,
-          arr: [
-            "An object whose keys are tier names, and whose values are arrays of per-line config objects (each one spread as props onto a Line component).",
-          ],
-        },
       },
       {
         name: "tieredLineParams",
         category: "data",
-        isProp: false,
         visible: false,
-        description: {
-          markdown: true,
-          arr: [
-            "Not an actual prop of the Lines component. Used here to build <span class='font-bold'>defaultLineParams</span>, defining params specific to each tier.",
-          ],
-        },
       },
       {
         name: "defaultLineParams",
         category: "data",
-        isProp: false,
         visible: false,
-        description: {
-          markdown: true,
-          arr: [
-            "Not an actual prop of the Lines component. Used here to merge the basic and tiered line params before building <span class='font-bold'>tieredDataObject</span>.",
-          ],
-        },
       },
       {
         name: "globalTierParams",
         category: "data",
-        isProp: true,
         visible: false,
-        description: {
-          markdown: true,
-          arr: [
-            "An object whose keys are tier names, and whose values are attributes (e.g. opacity) applied to the <span class='font-bold'>&lt;g&gt;</span> wrapping that entire tier.",
-          ],
-        },
       },
       {
         name: "curveFunction",
         category: "lineFunction",
-        isProp: false,
-        description: {
-          markdown: true,
-          arr: [
-            "Not an actual prop of the Lines component. Used here to choose the d3-shape curve used by <span class='font-bold'>lineFunction</span> and <span class='font-bold'>areaFunction</span>.",
-          ],
-        },
+        isProp: true,
         options: [
           "curveLinear",
           "curveLinearClosed",
@@ -375,7 +303,6 @@
         name: "lineFunction",
         category: "lineFunction",
         isProp: true,
-        isRequired: true,
         functionElements: {
           functionAsString: `function (dataArray) {
     return line()
@@ -393,31 +320,6 @@
       )(dataArray);
   });`,
         },
-      },
-      {
-        name: "areaFunction",
-        category: "lineFunction",
-        isProp: true,
-        functionElements: {
-          functionAsString: `function (dataArray) {
-    return area()
-      .x((d) => xFunction(d.x))
-      .y0(yFunction(0))
-      .y1((d) => yFunction(d.y))
-      .curve(
-        {
-          curveLinear: curveLinear,
-          curveLinearClosed: curveLinearClosed,
-          curveCardinal: curveCardinal,
-          curveBasis: curveBasis,
-          curveStep: curveStep,
-          curveMonotoneX: curveMonotoneX,
-        }[getValue("curveFunction")],
-      )(dataArray);
-  });`,
-        },
-        description:
-          "Used by each Line to draw the filled area beneath a line, when that line's own `includeArea` param is true.",
       },
       {
         name: "yDomainLowerBound",
@@ -466,8 +368,6 @@
       {
         name: "xFunction",
         category: "xScale",
-        isProp: true,
-        isRequired: true,
         functionElements: {
           functionAsString: `function (number) {
   return {
@@ -476,15 +376,16 @@
     "scaleTime()": scaleTime(),
   }[getValue("xScaleType")]
     .domain([getValue("xDomainLowerBound"), getValue("xDomainUpperBound")])
-    .range([0, getValue("chartWidth")])(number);
+    .range([
+      0,
+      demoScreenWidth - getValue("paddingLeft") - getValue("paddingRight"),
+    ])(number);
 });`,
         },
       },
       {
         name: "yFunction",
         category: "yScale",
-        isProp: true,
-        isRequired: true,
         functionElements: {
           functionAsString: `function (number) {
     return {
@@ -493,7 +394,12 @@
       "scaleTime()": scaleTime(),
     }[getValue("yScaleType")]
       .domain([getValue("yDomainLowerBound"), getValue("yDomainUpperBound")])
-      .range([getValue("chartHeight"), 0])(number);
+      .range([
+        getValue("svgHeight") -
+          getValue("paddingTop") -
+          getValue("paddingBottom"),
+        0,
+      ])(number);
   });`,
         },
       },
@@ -538,228 +444,6 @@
         category: "dimensions",
         isProp: false,
         value: 500,
-      },
-      {
-        name: "chartWidth",
-        category: "dimensions",
-        isProp: true,
-        isRequired: true,
-        propType: "fixed",
-        description: {
-          markdown: true,
-          arr: [
-            "The width (in px) of the plottable chart area (i.e. excluding padding). Calculated here from <span class='font-bold'>demoScreenWidth</span>, <span class='font-bold'>paddingLeft</span> and <span class='font-bold'>paddingRight</span>.",
-            "Used by Lines to position series labels, and by xFunction's range.",
-          ],
-        },
-      },
-      {
-        name: "chartHeight",
-        category: "dimensions",
-        isProp: true,
-        isRequired: true,
-        propType: "fixed",
-        description: {
-          markdown: true,
-          arr: [
-            "The height (in px) of the plottable chart area (i.e. excluding padding). Calculated here from <span class='font-bold'>svgHeight</span>, <span class='font-bold'>paddingTop</span> and <span class='font-bold'>paddingBottom</span>.",
-            "Used by Lines to work out the bounds used when placing series labels, and by yFunction's range.",
-          ],
-        },
-      },
-      {
-        name: "chartBackgroundColor",
-        category: "dimensions",
-        isProp: true,
-        value: "#fafafa",
-        description:
-          "Colour used for the halo drawn behind a line (when that line's `halo` param is true), so that the line stands out against the chart background.",
-      },
-      {
-        name: "clickedSeries",
-        category: "interactions",
-        isProp: true,
-        propType: "fixed",
-        value: clickedSeries,
-        description: "The series (line or label) that a user has clicked.",
-      },
-      {
-        name: "hoveredSeries",
-        category: "interactions",
-        isProp: true,
-        propType: "fixed",
-        value: hoveredSeries,
-        description: "The series (line or label) that a user is hovering on.",
-      },
-      {
-        name: "clickedTier",
-        category: "interactions",
-        isProp: true,
-        propType: "fixed",
-        value: clickedTier,
-        description: "The tier of the line/label that a user has clicked.",
-      },
-      {
-        name: "hoveredTier",
-        category: "interactions",
-        isProp: true,
-        propType: "fixed",
-        value: hoveredTier,
-        description: "The tier of the line/label that a user is hovering on.",
-      },
-      {
-        name: "nothingSelected",
-        category: "interactions",
-        isProp: true,
-        propType: "fixed",
-        value: nothingSelected,
-        description:
-          "Boolean. True when no series is currently hovered or clicked. Used here to control the opacity set within globalTierParams.",
-      },
-      {
-        name: "onClickSeries",
-        category: "interactions",
-        isProp: true,
-        functionElements: {
-          functionAsString: `function (seriesId, tier) {
-          if (clickedSeries === seriesId) {
-            clickedSeries = null;
-            clickedTier = null;
-          } else {
-            clickedSeries = seriesId;
-            clickedTier = tier;
-          }
-        }`,
-        },
-        value: function (seriesId, tier) {
-          if (clickedSeries === seriesId) {
-            clickedSeries = null;
-            clickedTier = null;
-          } else {
-            clickedSeries = seriesId;
-            clickedTier = tier;
-          }
-        },
-        description: "Function that runs when a user clicks on a line or its label.",
-      },
-      {
-        name: "onMouseEnterSeries",
-        category: "interactions",
-        isProp: true,
-        functionElements: {
-          functionAsString: `function (seriesId, tier) {
-          if (hoveredSeries !== seriesId) {
-            hoveredSeries = seriesId;
-            hoveredTier = tier;
-          }
-        }`,
-        },
-        value: function (seriesId, tier) {
-          if (hoveredSeries !== seriesId) {
-            hoveredSeries = seriesId;
-            hoveredTier = tier;
-          }
-        },
-        description:
-          "Function that runs when a user's mouse enters a line or its label.",
-      },
-      {
-        name: "onMouseLeaveSeries",
-        category: "interactions",
-        isProp: true,
-        functionElements: {
-          functionAsString: `function (seriesId, tier) {
-          if (hoveredSeries === seriesId) {
-            hoveredSeries = null;
-            hoveredTier = null;
-          }
-        }`,
-        },
-        value: function (seriesId, tier) {
-          if (hoveredSeries === seriesId) {
-            hoveredSeries = null;
-            hoveredTier = null;
-          }
-        },
-        description:
-          "Function that runs when a user's mouse leaves a line or its label.",
-      },
-      {
-        name: "activeMarkerId",
-        category: "markers",
-        isProp: true,
-        propType: "fixed",
-        value: activeMarkerId,
-        description: "The ID of the marker that is currently being hovered on.",
-      },
-      {
-        name: "onClickMarker",
-        category: "markers",
-        isProp: true,
-        functionElements: {
-          functionAsString: `function (event, marker, markerId) {
-          activeMarkerId = markerId;
-        }`,
-        },
-        value: function (event, marker, markerId) {
-          activeMarkerId = markerId;
-        },
-        description: "Function that runs when a user clicks on a marker.",
-      },
-      {
-        name: "onMouseEnterMarker",
-        category: "markers",
-        isProp: true,
-        functionElements: {
-          functionAsString: `function (event, marker, markerId, rect) {
-          activeMarkerId = markerId;
-        }`,
-        },
-        value: function (event, marker, markerId, rect) {
-          activeMarkerId = markerId;
-        },
-        description: "Function that runs when a user's mouse enters a marker.",
-      },
-      {
-        name: "onMouseLeaveMarker",
-        category: "markers",
-        isProp: true,
-        functionElements: {
-          functionAsString: `function (event, marker, markerId) {
-          if (activeMarkerId === markerId) {
-            activeMarkerId = null;
-          }
-        }`,
-        },
-        value: function (event, marker, markerId) {
-          if (activeMarkerId === markerId) {
-            activeMarkerId = null;
-          }
-        },
-        description: "Function that runs when a user's mouse leaves a marker.",
-      },
-      {
-        name: "labelText",
-        category: "labels",
-        isProp: true,
-        functionElements: {
-          functionAsString: `function (dataArray) {
-          return data.areaCodeLookup?.[dataArray[getValue("series")]] ?? dataArray[getValue("series")];
-        }`,
-        },
-        value: function (dataArray) {
-          return (
-            data.areaCodeLookup?.[dataArray[getValue("series")]] ??
-            dataArray[getValue("series")]
-          );
-        },
-        description: {
-          markdown: true,
-          arr: [
-            "Can be a string, or a function which is passed the current line's data object and returns the text to display.",
-            "Only rendered for lines whose <span class='font-bold'>showLabel</span> param is true.",
-          ],
-        },
       },
     ]),
   );
@@ -817,24 +501,8 @@
     ),
   );
 
-  let chartWidth = $derived(
-    demoScreenWidth - getValue("paddingLeft") - getValue("paddingRight"),
-  );
-
-  let chartHeight = $derived(
-    getValue("svgHeight") - getValue("paddingTop") - getValue("paddingBottom"),
-  );
-
   let dataArray = $derived(
-    (getValue("dataSource") === "custom"
-      ? [
-          {
-            areaCode: "custom-series",
-            data: JSON.parse(getValue("customDataArray")),
-          },
-        ]
-      : derivedDataArray.lines
-    ).map((el) => {
+    derivedDataArray.lines.map((el, i) => {
       const tiers = [];
       el.areaCode == clickedSeries
         ? tiers.push("clicked")
@@ -845,7 +513,6 @@
             : tiers.push("secondary");
       return {
         ...el,
-        dataArray: el.data,
         tiers,
       };
     }),
@@ -863,7 +530,6 @@
       halo: true,
       pathStrokeWidth: 5,
       pathStrokeColor: colors.darkgrey,
-      interactiveLines: true,
     },
     clicked: {
       pathStrokeColor: colors.ochre,
@@ -886,7 +552,10 @@
       "scaleTime()": scaleTime(),
     }[getValue("xScaleType")]
       .domain([getValue("xDomainLowerBound"), getValue("xDomainUpperBound")])
-      .range([0, getValue("chartWidth")])(number);
+      .range([
+        0,
+        demoScreenWidth - getValue("paddingLeft") - getValue("paddingRight"),
+      ])(number);
   });
 
   let yFunction = $derived(function (number) {
@@ -896,7 +565,12 @@
       "scaleTime()": scaleTime(),
     }[getValue("yScaleType")]
       .domain([getValue("yDomainLowerBound"), getValue("yDomainUpperBound")])
-      .range([getValue("chartHeight"), 0])(number);
+      .range([
+        getValue("svgHeight") -
+          getValue("paddingTop") -
+          getValue("paddingBottom"),
+        0,
+      ])(number);
   });
 
   let lineFunction = $derived(function (dataArray) {
@@ -915,25 +589,20 @@
       )(dataArray);
   });
 
-  let areaFunction = $derived(function (dataArray) {
-    return area()
-      .x((d) => xFunction(+d.x))
-      .y0(yFunction(0))
-      .y1((d) => yFunction(+d.y))
-      .curve(
-        {
-          curveLinear: curveLinear,
-          curveLinearClosed: curveLinearClosed,
-          curveCardinal: curveCardinal,
-          curveBasis: curveBasis,
-          curveStep: curveStep,
-          curveMonotoneX: curveMonotoneX,
-        }[getValue("curveFunction")],
-      )(dataArray);
+  let basicLineParams = $derived({
+    lineFunction,
+    xFunction,
+    yFunction,
+    onClick,
+    onMouseEnter,
+    onMouseLeave,
+    invisibleStrokeWidth: 20,
   });
 
-  let basicLineParams = $derived({
-    invisibleStrokeWidth: 20,
+  let lookupObj = $derived({
+    // [englandMedian]: colors.lightblue,
+    // [selectedAreaCode]: colors.teal,
+    // [similarAreas]: colors.darkblue,
   });
 
   let defaultLineParams = $derived(
@@ -968,11 +637,7 @@
         })
         .map((el) => ({
           ...el,
-          ...defaultLineParams[key],
-          markers: key === "primary",
-          interactiveMarkers: key === "primary",
-          showLabel: ["primary", "hover", "clicked"].includes(key),
-          placeLabel: ["primary", "hover", "clicked"].includes(key),
+          includeMarkers: key === "primary" ? true : false,
         }));
       return acc;
     }, {}),
@@ -992,23 +657,12 @@
 
   let derivedParametersObject = $derived({
     derivedDataArray,
-    chartWidth,
-    chartHeight,
     lineFunction,
-    areaFunction,
-    xFunction,
-    yFunction,
     dataArray,
     tieredLineParams,
     defaultLineParams,
     tieredDataObject,
     globalTierParams,
-    clickedSeries,
-    hoveredSeries,
-    clickedTier,
-    hoveredTier,
-    nothingSelected,
-    activeMarkerId,
   });
 
   /**

@@ -118,7 +118,16 @@
    * &&     Also note that they must also be passed to component using the bind: directive (e.g. <ExampleComponent bind:exampleBindableProp>)
    */
 
-  let selected = $state([3, 4]);
+  let selectedWithColors = $state([
+    {
+      id: 3,
+      label: "Charlie",
+    },
+    {
+      id: 4,
+      label: "Delta",
+    },
+  ]);
 
   /**
    * ! Step 3 - Add your props
@@ -176,14 +185,14 @@
         },
       },
       {
-        name: "selected",
+        name: "selectedWithColor",
         category: "Input props",
         isBinded: true,
-        value: selected,
+        value: selectedWithColors,
         description: {
           markdown: true,
           arr: [
-            "Pre-selected option ids. This is bindable, so it also updates as the user selects/deselects options.",
+            "Pre selected options that can be passed in. Colour is not needed to be passed in as well",
           ],
         },
       },
@@ -205,79 +214,6 @@
         description: {
           markdown: true,
           arr: ["Placeholder text telling the user want to do"],
-        },
-      },
-      {
-        name: "label",
-        category: "Input props",
-        value: "Choose options",
-        description: {
-          markdown: true,
-          arr: ["The label text displayed above the select input."],
-        },
-      },
-      {
-        name: "hint",
-        category: "Input props",
-        value: "",
-        description: {
-          markdown: true,
-          arr: ["Optional hint text displayed below the label."],
-        },
-      },
-      {
-        name: "enableColors",
-        category: "Input props",
-        value: true,
-        description: {
-          markdown: true,
-          arr: [
-            "Set to <code>true</code> to assign a colour (from <code>colorArray</code>) to each selected tag.",
-          ],
-        },
-      },
-      {
-        name: "startsWithSearch",
-        category: "Input props",
-        value: true,
-        description: {
-          markdown: true,
-          arr: [
-            "Set to <code>true</code> to only match options whose label starts with the search text, rather than matching anywhere within the label.",
-          ],
-        },
-      },
-      {
-        name: "resetButton",
-        category: "Input props",
-        value: false,
-        description: {
-          markdown: true,
-          arr: [
-            "Set to <code>true</code> to show a button which resets the selection back to its initial value.",
-          ],
-        },
-      },
-      {
-        name: "dropdownOverlay",
-        category: "Input props",
-        value: false,
-        description: {
-          markdown: true,
-          arr: [
-            "Set to <code>true</code> to render the dropdown as an overlay, rather than pushing surrounding content down.",
-          ],
-        },
-      },
-      {
-        name: "closeOnSelect",
-        category: "Input props",
-        value: false,
-        description: {
-          markdown: true,
-          arr: [
-            "Set to <code>true</code> to automatically close the dropdown after an option is selected.",
-          ],
         },
       },
     ]),
@@ -421,7 +357,7 @@
  -->
 {#snippet Component()}
   <div class="p-8">
-    <BasicMultiSelect {...parametersObject} bind:selected
+    <BasicMultiSelect {...parametersObject} bind:selectedWithColors
     ></BasicMultiSelect>
   </div>
 {/snippet}

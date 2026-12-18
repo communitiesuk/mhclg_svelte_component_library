@@ -234,24 +234,6 @@
           "Array of section objects for the nested mobile navigation menu.",
         rows: 15,
       },
-      {
-        name: "activeSectionHref",
-        category: "Content",
-        isRequired: true,
-        value: "/",
-        description:
-          'The href of the currently active top-level section (e.g. "/components").',
-        rows: 1,
-      },
-      {
-        name: "activeDetailHref",
-        category: "Content",
-        isRequired: true,
-        value: "/",
-        description:
-          'The href of the currently active specific item within the active section (e.g. "/components/forms/button#examples").',
-        rows: 1,
-      },
     ]),
   );
 

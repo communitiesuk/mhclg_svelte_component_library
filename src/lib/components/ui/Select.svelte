@@ -85,19 +85,10 @@
     return result;
   });
 
-  // Total number of selectable <option>s (including those nested within <optgroup>s).
-  // Used to size the listbox when `multiple` is true, so the browser doesn't collapse
-  // it down to a single visible row.
-  const totalOptionCount = $derived(
-    items.length +
-      groups.reduce((total, group) => total + group.choices.length, 0),
-  );
-
   // Computed classes for select element (shared between both versions)
   const selectClasses = $derived(
     cx(
       "govuk-select",
-      multiple && "govuk-select--multiple",
       (validationError || error) && "govuk-select--error",
       fullWidth && "govuk-!-width-full",
     ),
@@ -157,7 +148,6 @@
           {id}
           {name}
           multiple
-          size={Math.min(Math.max(totalOptionCount, 2), 8)}
           {disabled}
           bind:value
           aria-describedby={computedAriaDescribedBy}
@@ -261,17 +251,5 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-  }
-
-  /* The single-select truncation styles above (fixed height via overflow:hidden,
-     single-line white-space/ellipsis) are not appropriate for a multi-select
-     listbox, which needs several rows visible at once. Reset them here so the
-     `size` attribute set on the <select multiple> element can control its height. */
-  .govuk-select--multiple {
-    height: auto;
-    overflow: visible;
-    white-space: normal;
-    text-overflow: clip;
-    padding-right: 1rem;
   }
 </style>

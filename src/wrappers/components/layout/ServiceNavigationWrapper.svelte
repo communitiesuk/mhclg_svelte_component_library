@@ -186,40 +186,6 @@
           { href: "#navigation3", label: "Navigation item 3" },
         ],
       },
-      {
-        name: "collapseOnDesktop",
-        category: "Behaviour",
-        value: false,
-        description: {
-          markdown: true,
-          arr: [
-            `Set to <code>true</code> to use the collapsed (mobile-style) navigation layout even on desktop screen widths.`,
-          ],
-        },
-      },
-      {
-        name: "customiseServiceNameLink",
-        category: "Styling",
-        value: false,
-        description: {
-          markdown: true,
-          arr: [
-            `Set to <code>true</code> to apply <code>serviceNameLinkStyle</code> as the CSS class for the service name link, instead of the default style.`,
-          ],
-        },
-      },
-      {
-        name: "serviceNameLinkStyle",
-        category: "Styling",
-        value: "govuk-link no-underline",
-        description: {
-          markdown: true,
-          arr: [
-            `The CSS class(es) applied to the service name link when <code>customiseServiceNameLink</code> is <code>true</code>.`,
-          ],
-        },
-        visible: { name: "customiseServiceNameLink", value: true },
-      },
     ]),
   );
 

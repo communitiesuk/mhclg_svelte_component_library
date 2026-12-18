@@ -202,6 +202,28 @@
         },
         rows: 1,
       },
+      {
+        name: "bottomBorder",
+        category: "Styling",
+        value: true,
+        description: {
+          markdown: true,
+          arr: [
+            `Set to <code>false</code> to remove the bottom border below the phase banner.`,
+          ],
+        },
+      },
+      {
+        name: "openInNewTab",
+        category: "Content Props",
+        value: false,
+        description: {
+          markdown: true,
+          arr: [
+            `Set to <code>true</code> to open the hyperlink in a new tab (adds <code>target="_blank"</code> and <code>rel="noreferrer noopener"</code>).`,
+          ],
+        },
+      },
     ]),
   );
 

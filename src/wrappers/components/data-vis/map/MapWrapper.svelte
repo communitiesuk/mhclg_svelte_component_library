@@ -79,6 +79,7 @@
 
   import { page } from "$app/state";
   import { browser } from "$app/environment";
+  import { replaceState } from "$app/navigation";
 
   import WrapperDetailsUpdate from "$lib/package-wrapping/WrapperDetailsUpdate.svelte";
   import ParsingErrorToastsContainer from "$lib/package-wrapping/ParsingErrorToastsContainer.svelte";
@@ -118,6 +119,7 @@
    */
 
   let clickedArea = $state(["Northumberland"]);
+  let hoveredArea = $state(null);
   /**
    * ! Step 3 - Add your props
    * CUSTOMISETHIS  Add your parameters to the array.
@@ -481,6 +483,56 @@
         visible: { name: "geoSource", value: "tiles" },
       },
       {
+        name: "vectorLayerName",
+        isProp: true,
+        category: "Data",
+        value: "LSOA",
+        description:
+          "The name of the source layer within the vector tiles that should be rendered.",
+        visible: { name: "geoSource", value: "tiles" },
+      },
+      {
+        name: "vectorMetricProperty",
+        isProp: true,
+        category: "Data",
+        value: "Index of Multiple Deprivation (IMD) Decile",
+        description:
+          "The name of the property, within the vector tile's data, that should be used to colour the map (unless 'externalData' is set, in which case 'metric' is used instead).",
+        visible: { name: "geoSource", value: "tiles" },
+      },
+      {
+        name: "externalData",
+        isProp: true,
+        category: "Data",
+        value: null,
+        description:
+          "Optional externally-joined data. When set (not null), vector tile layers are coloured using 'metric' rather than 'vectorMetricProperty'.",
+        visible: { name: "geoSource", value: "tiles" },
+      },
+      {
+        name: "geojsonPromoteId",
+        isProp: true,
+        category: "Data",
+        value: "areanm",
+        description:
+          "The property used to uniquely identify features when 'geoSource' is 'file'. Used (alongside 'promoteProperty' for vector tiles) to match clicked/selected areas against 'areaToColorLookup'.",
+      },
+      {
+        name: "borderColor",
+        isProp: true,
+        category: "Styling",
+        value: "#003300",
+        description: "The colour of the borders between areas.",
+      },
+      {
+        name: "labelSourceLayer",
+        isProp: true,
+        category: "Data",
+        value: "place",
+        description:
+          "The name of the source layer used for place labels. Currently not used within the component's internal logic - the label source layer is currently hard-coded to 'place'.",
+      },
+      {
         name: "clickedArea",
         isProp: true,
         category: "Data",
@@ -501,43 +553,14 @@
         description: "Lookup for the border colours. ",
       },
       {
-        name: "paintObject",
+        name: "hoveredArea",
         isProp: true,
-        description: "Paint object to pass in colouring",
         category: "Data",
-        value: {
-          "fill-color": [
-            "match",
-            [
-              "to-number",
-              ["get", "Index of Multiple Deprivation (IMD) Decile"],
-            ],
-            1,
-            "#ffffcc",
-            2,
-            "#ffffcc",
-            3,
-            "#a1dab4",
-            4,
-            "#a1dab4",
-            5,
-            "#41b6c4",
-            6,
-            "#41b6c4",
-            7,
-            "#2c7fb8",
-            8,
-            "#2c7fb8",
-            9,
-            "#253494",
-            10,
-            "#253494",
-            /* default */ "rgba(0,0,0,0)",
-          ],
-          "fill-opacity": 0.4,
-        },
+        isBinded: true,
+        value: null,
+        description:
+          "A bindable property tracking the id of the area currently hovered on the map, or otherwise set by another component.",
       },
-      { name: "addedDataURL", isProp: true, category: "Data", value: "" },
       {
         name: "year",
         isProp: true,
@@ -681,6 +704,20 @@
         category: "View",
       },
       {
+        name: "updateHash",
+        isProp: true,
+        description:
+          "Pass a function to control how the map viewport is written to the URL hash when 'hash' is true",
+        value: (u) => {
+          replaceState(u, page.state);
+        },
+        functionElements: {
+          functionAsString: `(u) => { replaceState(u, page.state); }`,
+        },
+        category: "View",
+        visible: { name: "hash", value: true },
+      },
+      {
         name: "onload",
         isProp: true,
         description: "Pass a function to use when the map loads",
@@ -705,16 +742,212 @@
         category: "Events",
       },
       {
+        name: "onerror",
+        isProp: true,
+        description: "Pass a function to use when the map encounters an error",
+        value: (error) => {
+          console.log("error", error);
+        },
+        functionElements: {
+          functionAsString: `(error) => { console.log("error", error); }`,
+        },
+        category: "Events",
+      },
+      {
+        name: "onclick",
+        isProp: true,
+        description: "Pass a function to use when the map is clicked",
+        value: (e) => {
+          console.log("click", e);
+        },
+        functionElements: {
+          functionAsString: `(e) => { console.log("click", e); }`,
+        },
+        category: "Events",
+      },
+      {
+        name: "ondblclick",
+        isProp: true,
+        description: "Pass a function to use when the map is double-clicked",
+        value: (e) => {
+          console.log("dblclick", e);
+        },
+        functionElements: {
+          functionAsString: `(e) => { console.log("dblclick", e); }`,
+        },
+        category: "Events",
+      },
+      {
+        name: "onmousemove",
+        isProp: true,
+        description: "Pass a function to use when the mouse moves over the map",
+        value: (e) => {
+          console.log("mousemove", e);
+        },
+        functionElements: {
+          functionAsString: `(e) => { console.log("mousemove", e); }`,
+        },
+        category: "Events",
+      },
+      {
+        name: "oncontextmenu",
+        isProp: true,
+        description:
+          "Pass a function to use when the map is right-clicked (context menu)",
+        value: (e) => {
+          console.log("contextmenu", e);
+        },
+        functionElements: {
+          functionAsString: `(e) => { console.log("contextmenu", e); }`,
+        },
+        category: "Events",
+      },
+      {
+        name: "onmovestart",
+        isProp: true,
+        description: "Pass a function to use when the map starts moving",
+        value: (e) => {
+          console.log("movestart", e);
+        },
+        functionElements: {
+          functionAsString: `(e) => { console.log("movestart", e); }`,
+        },
+        category: "Events",
+      },
+      {
+        name: "onmoveend",
+        isProp: true,
+        description: "Pass a function to use when the map stops moving",
+        value: (e) => {
+          console.log("moveend", e);
+        },
+        functionElements: {
+          functionAsString: `(e) => { console.log("moveend", e); }`,
+        },
+        category: "Events",
+      },
+      {
+        name: "onzoomstart",
+        isProp: true,
+        description: "Pass a function to use when the map starts zooming",
+        value: (e) => {
+          console.log("zoomstart", e);
+        },
+        functionElements: {
+          functionAsString: `(e) => { console.log("zoomstart", e); }`,
+        },
+        category: "Events",
+      },
+      {
+        name: "onzoom",
+        isProp: true,
+        description: "Pass a function to use while the map is zooming",
+        value: (e) => {
+          console.log("zoom", e);
+        },
+        functionElements: {
+          functionAsString: `(e) => { console.log("zoom", e); }`,
+        },
+        category: "Events",
+      },
+      {
+        name: "onzoomend",
+        isProp: true,
+        description: "Pass a function to use when the map stops zooming",
+        value: (e) => {
+          console.log("zoomend", e);
+        },
+        functionElements: {
+          functionAsString: `(e) => { console.log("zoomend", e); }`,
+        },
+        category: "Events",
+      },
+      {
+        name: "onpitch",
+        isProp: true,
+        description: "Pass a function to use when the map's pitch changes",
+        value: (e) => {
+          console.log("pitch", e);
+        },
+        functionElements: {
+          functionAsString: `(e) => { console.log("pitch", e); }`,
+        },
+        category: "Events",
+      },
+      {
+        name: "onrotate",
+        isProp: true,
+        description: "Pass a function to use when the map is rotated",
+        value: (e) => {
+          console.log("rotate", e);
+        },
+        functionElements: {
+          functionAsString: `(e) => { console.log("rotate", e); }`,
+        },
+        category: "Events",
+      },
+      {
+        name: "onwheel",
+        isProp: true,
+        description:
+          "Pass a function to use when the mouse wheel is scrolled over the map",
+        value: (e) => {
+          console.log("wheel", e);
+        },
+        functionElements: {
+          functionAsString: `(e) => { console.log("wheel", e); }`,
+        },
+        category: "Events",
+      },
+      {
+        name: "ondata",
+        isProp: true,
+        description:
+          "Pass a function to use when the map fires a 'data' event (e.g. a source/tile has loaded)",
+        value: (e) => {
+          console.log("data", e);
+        },
+        functionElements: {
+          functionAsString: `(e) => { console.log("data", e); }`,
+        },
+        category: "Events",
+      },
+      {
+        name: "onstyleload",
+        isProp: true,
+        description: "Pass a function to use when the map style has loaded",
+        value: (e) => {
+          console.log("styleload", e);
+        },
+        functionElements: {
+          functionAsString: `(e) => { console.log("styleload", e); }`,
+        },
+        category: "Events",
+      },
+      {
+        name: "onstyledata",
+        isProp: true,
+        description:
+          "Pass a function to use when the map fires a 'styledata' event",
+        value: (e) => {
+          console.log("styledata", e);
+        },
+        functionElements: {
+          functionAsString: `(e) => { console.log("styledata", e); }`,
+        },
+        category: "Events",
+      },
+      {
         name: "tileSourceId",
         isProp: true,
-        category: "data",
+        category: "Data",
         value: "LA",
         description: "",
       },
       {
         name: "promoteProperty",
         isProp: true,
-        category: "data",
+        category: "Data",
         value: "lad19cd",
         description: "",
       },
@@ -858,7 +1091,7 @@
   CUSTOMISETHIS   Create a context in which your component is commonly used (e.g. wrap chart components within SVGs). Pass through binded props separately (e.g. <Component {...parametersOnject} bind:bindedProp></Component>)
  -->
 {#snippet Component()}
-  <Map {...parametersObject} bind:clickedArea></Map>
+  <Map {...parametersObject} bind:clickedArea bind:hoveredArea></Map>
 {/snippet}
 
 <!--

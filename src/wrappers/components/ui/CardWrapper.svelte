@@ -283,6 +283,79 @@
           ],
         },
       },
+      {
+        name: "subtitle",
+        category: "Card header",
+        value: "",
+        description: {
+          markdown: true,
+          arr: [`An optional subtitle shown below the header text. headerIsLink must be true.`],
+        },
+      },
+      {
+        name: "headerSnippet",
+        category: "Card header",
+        isProp: false,
+        description: {
+          markdown: true,
+          arr: [
+            `A Svelte Snippet used instead of the default header when <code>headerIsLink</code> is <code>false</code>. Cannot be configured via this UI - see examples for usage.`,
+          ],
+        },
+      },
+      {
+        name: "bodySnippet",
+        category: "Card body",
+        isProp: false,
+        description: {
+          markdown: true,
+          arr: [
+            `A Svelte Snippet used instead of the default body text when <code>onlyTextInBody</code> is <code>false</code> and no <code>children</code> are passed. Cannot be configured via this UI - see examples for usage.`,
+          ],
+        },
+      },
+      {
+        name: "children",
+        category: "Card body",
+        isProp: false,
+        description: {
+          markdown: true,
+          arr: [
+            `Content passed between the component's opening and closing tags, rendered in the body instead of <code>bodyText</code> when <code>onlyTextInBody</code> is <code>false</code>. Cannot be configured via this UI - see examples for usage.`,
+          ],
+        },
+      },
+      {
+        name: "selectedValue",
+        category: "Input props",
+        isProp: false,
+        description: {
+          markdown: true,
+          arr: [
+            `A bindable prop (using <code>bind:selectedValue</code>) which can be used to track a value associated with this card (e.g. when used as a selectable option). Cannot be configured via this UI.`,
+          ],
+        },
+      },
+      {
+        name: "display",
+        category: "Input props",
+        value: "flex",
+        description: {
+          markdown: true,
+          arr: [`Sets the CSS <code>display</code> value of the card's outer container.`],
+        },
+      },
+      {
+        name: "gridPosition",
+        category: "Input props",
+        isProp: false,
+        description: {
+          markdown: true,
+          arr: [
+            `An optional array of <code>{ row, col }</code> objects used to position the header and body sections within a CSS grid. Cannot be configured via this UI.`,
+          ],
+        },
+      },
     ]),
   );
 

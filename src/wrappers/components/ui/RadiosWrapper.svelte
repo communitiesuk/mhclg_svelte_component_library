@@ -256,6 +256,17 @@
         category: "UI Options",
         value: false,
       },
+      {
+        name: "spacing",
+        category: "UI Options",
+        value: "5px",
+        description: {
+          markdown: true,
+          arr: [
+            `Sets the spacing (CSS gap) between radio options when <code>inline</code> is <code>false</code>.`,
+          ],
+        },
+      },
     ]),
   );
 

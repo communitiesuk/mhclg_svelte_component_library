@@ -118,6 +118,16 @@
    * &&     Also note that they must also be passed to component using the bind: directive (e.g. <ExampleComponent bind:exampleBindableProp>)
    */
   let chartWidth = $state(500);
+  let activeMarkerId = $state();
+  let ticksDomain = $state([[]]);
+  let axisDomain = $state([[]]);
+  let annotationHeight = $state();
+
+  // Persistent state for tracking how many times marker event handlers fire (see functionElements below)
+  let onClickMarkerFunctionElementsData = $state({ counter: 0 });
+  let onMouseEnterMarkerFunctionElementsData = $state({ counter: 0 });
+  let onMouseLeaveMarkerFunctionElementsData = $state({ counter: 0 });
+
   /**
    * ! Step 3 - Add your props
    * CUSTOMISETHIS  Add your parameters to the array.
@@ -172,11 +182,26 @@
           "Whether to display an arrows explaining chart direction. Boolean.",
       },
       {
+        name: "arrowTextSize",
+        category: "Display",
+        value: "16px",
+        visible: { name: "showArrows", value: true },
+        description:
+          "Font size (including units, e.g. '16px') used for the 'Worse than average'/'Better than average' arrow labels shown when `showArrows` is true.",
+      },
+      {
+        name: "showAverage",
+        category: "Display",
+        value: false,
+        description:
+          "Whether to display a marker and label indicating the average value (uses `averageValue`).",
+      },
+      {
         name: "value",
         category: "Data",
         value: 3,
         description:
-          "The numerical value to be plotted. This accepts a numerical value and must only be used for a single position chart. To create multiple position charts, use the dataObject prop.",
+          "The numerical value to be plotted. This accepts a numerical value and must only be used for a single position chart. To create multiple position charts, use the allData prop.",
       },
       {
         name: "min",
@@ -198,6 +223,14 @@
           "Text label to display alongside the chart. If specified, the component uses a grid container, otherwise it uses a flex container.",
       },
       {
+        name: "chartWidth",
+        category: "Display",
+        isBinded: true,
+        value: chartWidth,
+        description:
+          "The width of the chart (the bar and the marker). This is bindable - the component measures and updates it from the rendered container's width (via `bind:clientWidth`), so any initial value provided here will be overwritten once the component mounts.",
+      },
+      {
         name: "chartHeight",
         category: "Display",
         value: 24,
@@ -211,67 +244,442 @@
         description: "The number of segments to display in the chart.",
       },
       {
-        name: "colorScale",
+        name: "color",
         category: "Colours",
-        value: [
-          "#090C50",
-          "#1B3E70",
-          "#2B658F",
-          "#357EA2",
-          "#4297AD",
-          "#5BB1AE",
-          "#7ABFA8",
-          "#98CCA2",
-          "#B6D89F",
-          "#D2E49D",
-        ],
+        value: "#CA357C",
         description:
-          "Use this prop if you want to specify every colour in the chart. Optional array of colours to apply to segments. Length must be greater than or equal to the number of segments. Otherwise, supply start, end (and optionally mid) colours, and intervening colours will be calculated for you.",
+          "Default marker colour applied to the single value's row data (used to build the default `rowData`/`allData` when those are not supplied directly).",
+      },
+      {
+        name: "strokeColor",
+        category: "Colours",
+        value: "#111",
+        description:
+          "Default marker stroke/outline colour applied to the single value's row data (used to build the default `rowData` when it is not supplied directly).",
+      },
+      {
+        name: "opacity",
+        category: "Colours",
+        value: 1,
+        description:
+          "Default marker opacity (0-1) applied to the single value's row data (used to build the default `rowData` when it is not supplied directly).",
       },
       {
         name: "startColor",
         category: "Colours",
         value: "#8EB8DC",
         description:
-          "Use this prop if you want only want to set a start, end (and optional mid) color for your colour scale. The component will interpolate colours for intermediate segments. You must make colorScale an empty array to use this colouring method. Otherwise, supply an array of every colour, using `colorScale`.",
+          "Use this prop if you want only want to set a start, end (and optional mid) color for your colour scale. The component will interpolate colours for intermediate segments. You must leave customColorScale undefined to use this colouring method. Otherwise, supply an array of every colour, using `customColorScale`.",
       },
       {
         name: "endColor",
         category: "Colours",
         value: "#0F385C",
         description:
-          "Use this prop if you want only want to set a start, end (and optional mid) color for your colour scale. The component will interpolate colours for intermediate segments. You must make colorScale an empty array to use this colouring method. Otherwise, supply an array of every colour, using `colorScale`",
+          "Use this prop if you want only want to set a start, end (and optional mid) color for your colour scale. The component will interpolate colours for intermediate segments. You must leave customColorScale undefined to use this colouring method. Otherwise, supply an array of every colour, using `customColorScale`",
       },
       {
         name: "midColor",
         category: "Colours",
         value: "",
         description:
-          "Use this prop if you want only want to set a start, end (and optional mid) color for your colour scale. The component will interpolate colours for intermediate segments. You must make colorScale an empty array to use this colouring method. Otherwise, supply an array of every colour, using `colorScale`",
+          "Use this prop if you want only want to set a start, end (and optional mid) color for your colour scale. The component will interpolate colours for intermediate segments. You must leave customColorScale undefined to use this colouring method. Otherwise, supply an array of every colour, using `customColorScale`",
       },
       {
-        name: "dataObject",
-        category: "Input props",
+        name: "customColorScale",
+        category: "Colours",
+        value: "",
+        description:
+          "Use this prop if you want to specify every colour in the chart. Optional array of colours to apply to segments. Length must be greater than or equal to `nSegments`. Leave this empty/undefined to instead supply `startColor`, `endColor` (and optionally `midColor`), and intervening colours will be calculated for you.",
+      },
+      {
+        name: "annotation",
+        category: "Annotations",
+        value: "",
+        description:
+          "Annotation text shown alongside the single value's marker (used to build the default `rowData` when it is not supplied directly). Only rendered when it is a non-empty string.",
+      },
+      {
+        name: "annotationColor",
+        category: "Annotations",
+        value: "#111",
+        description:
+          "Colour of the annotation text/line, used when the row's own colour is unavailable or set to 'inherit'.",
+      },
+      {
+        name: "tallAnnotation",
+        category: "Annotations",
+        value: false,
+        description:
+          "Whether to render annotations in a taller style, using a larger font size and adding a small histogram-style gap above the chart for the annotation line to run through.",
+      },
+      {
+        name: "annotationHeight",
+        category: "Annotations",
+        isBinded: true,
+        value: annotationHeight,
+        description:
+          "Bindable value reporting the measured height (in pixels) of the rendered annotation markup, via `bind:clientHeight`.",
+      },
+      {
+        name: "showIcon",
+        category: "Display",
+        value: false,
+        description:
+          "Whether to show an 'i' info button alongside each chart, which toggles display of that chart's `moreInfo` content.",
+      },
+      {
+        name: "moreInfo",
+        category: "Display",
+        value: "Additional information shown in the accordion.",
+        visible: { name: "showIcon", value: true },
+        rows: 3,
+        description:
+          "HTML/text content shown in an accordion when the 'i' info button (`showIcon`) is clicked, for the single chart case (used to build the default `allData` entry when `allData` is not supplied directly).",
+      },
+      {
+        name: "markerRadius",
+        category: "Display",
+        value: 12,
+        description:
+          "Radius (in pixels) of the circular marker. Defaults to half of `chartHeight` if not supplied.",
+      },
+      {
+        name: "numberOfTicks",
+        category: "Axis",
+        value: 5,
+        visible: { name: "showAxis", value: true },
+        description:
+          "The approximate number of ticks to display along the axis, passed through to the internal `Axis` component.",
+      },
+      {
+        name: "floor",
+        category: "Axis",
+        value: 0,
+        visible: { name: "showAxis", value: true },
+        description:
+          "Passed through to the internal `Axis` component to constrain the lowest 'nice' tick value.",
+      },
+      {
+        name: "ceiling",
+        category: "Axis",
+        value: 10,
+        visible: { name: "showAxis", value: true },
+        description:
+          "Passed through to the internal `Axis` component to constrain the highest 'nice' tick value.",
+      },
+      {
+        name: "polarity",
+        category: "Axis",
+        options: ["standard", "reverse"],
+        description:
+          "Set to 'reverse' to flip the chart's domain (and the order the colour-scale bins are applied in).",
+      },
+      {
+        name: "skew",
+        category: "Colours",
+        value: false,
+        description:
+          "Whether the colour scale should be skewed so its midpoint sits at `averageValue` rather than the midpoint of the domain.",
+      },
+      {
+        name: "showTickMarks",
+        category: "Axis",
+        value: true,
+        visible: { name: "showAxis", value: true },
+        description:
+          "Passed through to the internal `Axis` component. Set to true to show short tick marks at each tick.",
+      },
+      {
+        name: "showGridlines",
+        category: "Axis",
+        value: false,
+        visible: { name: "showAxis", value: true },
+        description:
+          "Passed through to the internal `Axis` component. Set to true to show gridlines extending from each tick.",
+      },
+      {
+        name: "niceTicks",
+        category: "Axis",
+        value: true,
+        visible: { name: "showAxis", value: true },
+        description:
+          "Passed through to the internal `Axis` component. Set to true to let it choose 'nice' rounded tick values.",
+      },
+      {
+        name: "labelFormatter",
+        category: "Axis",
+        value: function (tick, index, ticksArrayLength) {
+          return tick;
+        },
+        functionElements: {
+          functionAsString: `function labelFormatter(tick, index, ticksArrayLength) { return tick; }`,
+        },
+        visible: { name: "showAxis", value: true },
+        description:
+          "Optional function: (tick, index, ticksArrayLength) => string | number, passed through to the internal `Axis` component to format each tick label.",
+      },
+      {
+        name: "ticksDomain",
+        category: "Axis",
+        isBinded: true,
+        value: ticksDomain,
+        description:
+          "Bindable array, populated by the internal `Axis` component with the calculated tick values.",
+      },
+      {
+        name: "axisDomain",
+        category: "Axis",
+        isBinded: true,
+        value: axisDomain,
+        description:
+          "Bindable array, updated by the internal `Axis` component with the full domain (including any padding) once calculated.",
+      },
+      {
+        name: "getChartDomain",
+        category: "Event Handlers",
+        functionElements: {
+          functionAsString: `function (chartDomain) {
+  // Called whenever the computed [min, max] chart domain changes.
+}`,
+        },
+        value: function (chartDomain) {},
+        description:
+          "Optional callback: (chartDomain: [number, number]) => void, called whenever the component's internally computed chart domain changes.",
+      },
+      {
+        name: "distribution",
+        category: "Data",
+        value: [1, 2, 2, 3, 3, 3, 4, 4, 5, 5, 5, 6, 6, 7, 8, 9],
+        description:
+          "Array of numbers used to compute the decile/segment bin boundaries and (when `tallAnnotation` is true) the small histogram drawn above an annotation.",
+      },
+      {
+        name: "averageValue",
+        category: "Data",
+        value: 5,
+        visible: { name: "showAverage", value: true },
+        description:
+          "The value used to position the 'Average' marker/label (shown when `showAverage` is true) and, when `skew` is true, to skew the colour scale.",
+      },
+      {
+        name: "options",
+        category: "Advanced",
+        value: ["Pikachu", "Charmander", "Bulbasaur", "Charazard"],
+        description: {
+          markdown: true,
+          arr: [
+            `Only this array's <code>length</code> is used internally - it sizes the array that tracks which charts' 'more info' accordions (see <code>showIcon</code>/<code>moreInfo</code>) are currently open. Keep its length in sync with the number of entries in <code>allData</code>.`,
+          ],
+        },
+      },
+      {
+        name: "rowData",
+        category: "Data",
+        isProp: false,
+        description: {
+          markdown: true,
+          arr: [
+            `Array of per-marker data for a single chart (e.g. <code>[{ value, color, opacity, annotation }]</code>). Defaults to a single row built from <code>value</code>, <code>color</code>, <code>opacity</code> and <code>annotation</code>. This demo exercises that default via the simpler scalar props above rather than overriding <code>rowData</code> directly; it is only needed when a single chart requires several independently-styled markers.`,
+          ],
+        },
+      },
+      {
+        name: "allData",
+        category: "Data",
         value: [
           {
             label: "Pikachu",
-            value: 5,
+            rowData: [{ value: 5 }],
+            moreInfo: "Electric-type Pokémon.",
           },
           {
             label: "Charmander",
-            value: 4,
+            rowData: [{ value: 4 }],
+            moreInfo: "Fire-type Pokémon.",
           },
           {
             label: "Bulbasaur",
-            value: 2,
+            rowData: [{ value: 2 }],
+            moreInfo: "Grass/Poison-type Pokémon.",
           },
           {
             label: "Charazard",
-            value: 3,
+            rowData: [{ value: 3 }],
+            moreInfo: "Fire/Flying-type Pokémon.",
           },
         ],
         description:
-          "Use this prop to create multiple position charts. Provide an array of objects. Each object must contain a value key. And may also contain a label key.",
+          "Use this prop to create multiple position charts. Provide an array of objects, each with a `rowData` array (containing at least a `value` key) and optionally `label`, `chartHeight` and `moreInfo` keys. Overrides the single-chart demo built from `value`/`min`/`max`/`label`.",
+      },
+      {
+        name: "markerStyles",
+        category: "Advanced",
+        value: { all: {} },
+        description: {
+          markdown: true,
+          arr: [
+            `An object mapping 'tier' names to style overrides (e.g. <code>color</code>, <code>opacity</code>) which are merged onto rows assigned to that tier by <code>assignMarkerTier</code>.`,
+          ],
+        },
+      },
+      {
+        name: "assignMarkerTier",
+        category: "Advanced",
+        functionElements: {
+          functionAsString: `function (tier, el) { return true; }`,
+        },
+        value: function (tier, el) {
+          return true;
+        },
+        description:
+          "Function: (tier, chart) => boolean, used to decide which `markerStyles` tier each row belongs to. Returning true for the first checked tier assigns the row to it.",
+      },
+      {
+        name: "interactiveMarkers",
+        category: "Markers",
+        value: true,
+        description:
+          "Whether markers respond to click/hover/keyboard interaction (showing the tooltip and firing the onClick/onMouseEnter/onMouseLeave marker events).",
+      },
+      {
+        name: "labelText",
+        category: "Markers",
+        value: "hello world",
+        description:
+          "Text label passed through to the tooltip (`ValueLabel`) shown when a marker is active.",
+      },
+      {
+        name: "tooltipContent",
+        category: "Markers",
+        value: "",
+        description:
+          "Content passed through to the tooltip (`ValueLabel`) shown when a marker is active.",
+      },
+      {
+        name: "tooltipSnippet",
+        category: "Markers",
+        isProp: false,
+        description:
+          "Optional Svelte snippet passed through to the tooltip (`ValueLabel`) for fully custom tooltip content. Cannot be set via this demo UI.",
+      },
+      {
+        name: "container",
+        category: "Advanced",
+        isProp: false,
+        description: {
+          markdown: true,
+          arr: [
+            `A reference to a containing DOM element, used to calculate tooltip positioning relative to it. In practice the component immediately overwrites this with its own root element via <code>bind:this</code>, so it cannot be meaningfully set from outside.`,
+          ],
+        },
+      },
+      {
+        name: "x",
+        category: "Markers",
+        value: 0,
+        description: "Passed through to the tooltip (`ValueLabel`) component.",
+      },
+      {
+        name: "y",
+        category: "Markers",
+        value: 0,
+        description: "Passed through to the tooltip (`ValueLabel`) component.",
+      },
+      {
+        name: "yFunction",
+        category: "Markers",
+        functionElements: {
+          functionAsString: `function () { return 10; }`,
+        },
+        value: function () {
+          return 10;
+        },
+        description:
+          "Function passed through to the tooltip (`ValueLabel`) component.",
+      },
+      {
+        name: "currentMousePosition",
+        category: "Markers",
+        isProp: false,
+        description:
+          "Tracks the mouse position ([x, y]) when a marker is hovered/clicked, used by the tooltip (`ValueLabel`). Updated internally by `onMouseEnterMarker`/`onClickMarker`; not editable from this demo UI.",
+      },
+      {
+        name: "markerRect",
+        category: "Markers",
+        isProp: false,
+        description:
+          "Tracks the bounding rect of the currently hovered marker, used by the tooltip (`ValueLabel`). Updated internally by `onMouseEnterMarker`; not editable from this demo UI.",
+      },
+      {
+        name: "activeMarkerId",
+        category: "Markers",
+        isBinded: true,
+        value: activeMarkerId,
+        description:
+          "Bindable ID of the marker currently being hovered/clicked on (also used to dim all other markers).",
+      },
+      {
+        name: "onClickIcon",
+        category: "Event Handlers",
+        functionElements: {
+          functionAsString: `function (label) {
+  openLabel = openLabel === label ? null : label;
+}`,
+        },
+        value: function (label) {},
+        description: {
+          markdown: true,
+          arr: [
+            `Function: (label) => void. Note: this prop is currently not used within the component's internal logic (the 'i' info button instead calls an internal toggle function directly), and its default implementation references an undeclared <code>openLabel</code> variable.`,
+          ],
+        },
+      },
+      {
+        name: "onClickMarker",
+        category: "Event Handlers",
+        functionElements: {
+          functionAsString: `function (event, marker, markerId) {
+  onClickMarkerFunctionElementsData.counter += 1;
+}`,
+          counter: 0,
+        },
+        value: function (event, marker, markerId) {
+          onClickMarkerFunctionElementsData.counter += 1;
+        },
+        description:
+          "Function called when a user clicks a marker: (event, marker, markerId) => void.",
+      },
+      {
+        name: "onMouseEnterMarker",
+        category: "Event Handlers",
+        functionElements: {
+          functionAsString: `function (event, marker, markerId, rect) {
+  onMouseEnterMarkerFunctionElementsData.counter += 1;
+}`,
+          counter: 0,
+        },
+        value: function (event, marker, markerId, rect) {
+          onMouseEnterMarkerFunctionElementsData.counter += 1;
+        },
+        description:
+          "Function called when a user's mouse enters a marker: (event, marker, markerId, rect) => void.",
+      },
+      {
+        name: "onMouseLeaveMarker",
+        category: "Event Handlers",
+        functionElements: {
+          functionAsString: `function (event, marker, dataId) {
+  onMouseLeaveMarkerFunctionElementsData.counter += 1;
+}`,
+          counter: 0,
+        },
+        value: function (event, marker, dataId) {
+          onMouseLeaveMarkerFunctionElementsData.counter += 1;
+        },
+        description:
+          "Function called when a user's mouse leaves a marker: (event, marker, dataId) => void.",
       },
     ]),
   );
@@ -413,7 +821,14 @@
  -->
 {#snippet Component()}
   <div class="p-8">
-    <PositionChart {...parametersObject}></PositionChart>
+    <PositionChart
+      {...parametersObject}
+      bind:chartWidth
+      bind:ticksDomain
+      bind:axisDomain
+      bind:annotationHeight
+      bind:activeMarkerId
+    ></PositionChart>
   </div>
 {/snippet}
 

@@ -173,6 +173,18 @@
         },
         rows: 1,
       },
+      {
+        name: "node",
+        category: "Input props",
+        isRequired: true,
+        isProp: false,
+        description: {
+          markdown: true,
+          arr: [
+            `The DOM element (e.g. a chart container) that should be exported as a PNG. Required for export to work. Cannot be configured via this UI - see examples for usage.`,
+          ],
+        },
+      },
     ]),
   );
 

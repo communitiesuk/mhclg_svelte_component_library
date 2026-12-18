@@ -94,7 +94,6 @@
   import { defaultScreenWidthBreakpoints } from "$lib/config.js";
 
   import Axis from "$lib/components/data-vis/axis/Axis.svelte";
-  import { scaleLinear, scaleLog, scaleTime } from "d3-scale";
 
   let { data } = $props();
 
@@ -118,6 +117,7 @@
    * &&     Also note that they must also be passed to component using the bind: directive (e.g. <ExampleComponent bind:exampleBindableProp>)
    */
   let ticksArray = $state();
+  let axisDomain = $state([]);
 
   /**
    * ! Step 3 - Add your props
@@ -160,109 +160,303 @@
   let parametersSourceArray = $derived(
     addIndexAndInitalValue([
       {
-        name: "ticksArray",
-        category: "data",
-        isBinded: true,
-      },
-      {
-        name: "values",
-        category: "data",
-        value: [0, 100],
-      },
-      {
-        name: "svgHeight",
-        category: "dimensions",
-        isProp: false,
-        value: 500,
-      },
-      {
-        name: "paddingTop",
-        category: "dimensions",
-        isProp: false,
-        value: 100,
-      },
-      {
-        name: "paddingRight",
-        category: "dimensions",
-        isProp: false,
-        value: 100,
-      },
-      {
-        name: "paddingBottom",
-        category: "dimensions",
-        isProp: false,
-        value: 100,
-      },
-      {
-        name: "paddingLeft",
-        category: "dimensions",
-        isProp: false,
-        value: 100,
-      },
-      {
         name: "chartWidth",
-        category: "dimensions",
+        category: "Dimensions",
+        value: 500,
+        description: {
+          markdown: true,
+          arr: [`The width (in pixels) of the area the axis is drawn within.`],
+        },
       },
       {
         name: "chartHeight",
-        category: "dimensions",
+        category: "Dimensions",
+        value: 300,
+        description: {
+          markdown: true,
+          arr: [`The height (in pixels) of the area the axis is drawn within.`],
+        },
       },
       {
-        name: "axisFunction",
-        category: "axisFunctions",
-        isProp: true,
-        options: [scaleLinear(), scaleLog()],
+        name: "paddingTop",
+        category: "Advanced (currently unused)",
+        isProp: false,
+        description: {
+          markdown: true,
+          arr: [
+            `Accepted by the component's type definition but not currently referenced within its logic.`,
+          ],
+        },
       },
       {
-        name: "range",
-        category: "axisFunctions",
-        isProp: true,
-        value: [0, 350],
+        name: "paddingBottom",
+        category: "Advanced (currently unused)",
+        isProp: false,
+        description: {
+          markdown: true,
+          arr: [
+            `Accepted by the component's type definition but not currently referenced within its logic.`,
+          ],
+        },
       },
       {
-        name: "domain",
-        category: "axisFunctions",
-        isProp: true,
-        value: [0, 100],
+        name: "paddingLeft",
+        category: "Advanced (currently unused)",
+        isProp: false,
+        description: {
+          markdown: true,
+          arr: [
+            `Accepted by the component's type definition but not currently referenced within its logic.`,
+          ],
+        },
+      },
+      {
+        name: "paddingRight",
+        category: "Advanced (currently unused)",
+        isProp: false,
+        description: {
+          markdown: true,
+          arr: [
+            `Accepted by the component's type definition but not currently referenced within its logic.`,
+          ],
+        },
+      },
+      {
+        name: "distribution",
+        category: "Data",
+        value: [10, 25, 40, 60, 80],
+        description: {
+          markdown: true,
+          arr: [
+            `The full array of data values being plotted against this axis. Used (alongside <code>polarity</code> and <code>niceTicks</code>) to decide whether extra padding is needed at either end of the axis so that all data points fit within it.`,
+          ],
+        },
+      },
+      {
+        name: "min",
+        category: "Data",
+        value: null,
+        description: {
+          markdown: true,
+          arr: [
+            `Optional minimum value for the axis. Used when <code>niceTicks</code> is <code>false</code> to decide whether padding is required at the low end of the axis.`,
+          ],
+        },
+      },
+      {
+        name: "max",
+        category: "Data",
+        value: null,
+        description: {
+          markdown: true,
+          arr: [
+            `Optional maximum value for the axis. Used when <code>niceTicks</code> is <code>false</code> to decide whether padding is required at the high end of the axis.`,
+          ],
+        },
+      },
+      {
+        name: "floor",
+        category: "Data",
+        value: null,
+        description: {
+          markdown: true,
+          arr: [`Optional lower bound passed through to the <code>Ticks</code> child component.`],
+        },
+      },
+      {
+        name: "ceiling",
+        category: "Data",
+        value: null,
+        description: {
+          markdown: true,
+          arr: [`Optional upper bound passed through to the <code>Ticks</code> child component.`],
+        },
       },
       {
         name: "numberOfTicks",
-        category: "customisations",
+        category: "Ticks",
         value: 5,
+        description: {
+          markdown: true,
+          arr: [`The approximate number of ticks to display along the axis.`],
+        },
+      },
+      {
+        name: "niceTicks",
+        category: "Ticks",
+        value: true,
+        description: {
+          markdown: true,
+          arr: [
+            `Set to <code>true</code> to let the <code>Ticks</code> child component choose 'nice' rounded tick values. Set to <code>false</code> to use exact <code>min</code>/<code>max</code> values.`,
+          ],
+        },
+      },
+      {
+        name: "ticksArray",
+        category: "Ticks",
+        isBinded: true,
+        value: ticksArray,
+        description: {
+          markdown: true,
+          arr: [
+            `A bindable array which is populated by the <code>Ticks</code> child component with the calculated tick values.`,
+          ],
+        },
+      },
+      {
+        name: "axisDomain",
+        category: "Ticks",
+        isBinded: true,
+        value: axisDomain,
+        description: {
+          markdown: true,
+          arr: [
+            `A bindable array which is updated with the full <code>[min, max]</code> domain of the axis (including any padding) once it has been calculated.`,
+          ],
+        },
       },
       {
         name: "orientationAxis",
-        category: "customisations",
+        category: "Orientation",
         isProp: false,
         options: ["x", "y"],
         propType: "radio",
+        description: {
+          markdown: true,
+          arr: [
+            `Used (alongside <code>orientationPosition</code>) to build the <code>orientation</code> prop for this demo. Not an actual prop of the component.`,
+          ],
+        },
       },
       {
         name: "orientationPosition",
-        category: "customisations",
+        category: "Orientation",
         isProp: false,
-        options: ["top", "bottom", "left", "right"],
+        options: ["bottom", "top", "left", "right"],
         propType: "radio",
+        description: {
+          markdown: true,
+          arr: [
+            `Used (alongside <code>orientationAxis</code>) to build the <code>orientation</code> prop for this demo. Not an actual prop of the component.`,
+          ],
+        },
       },
       {
         name: "orientation",
-        category: "customisations",
+        category: "Orientation",
+        description: {
+          markdown: true,
+          arr: [
+            `An object of the form <code>{ axis: "x" | "y", position: "top" | "bottom" | "left" | "right" }</code>, which determines which edge of the chart the axis is drawn along.`,
+          ],
+        },
+      },
+      {
+        name: "polarity",
+        category: "Orientation",
+        options: ["standard", "reverse"],
+        description: {
+          markdown: true,
+          arr: [
+            `Set to <code>"reverse"</code> to flip which end of the axis extra padding is added to, relative to <code>orientation</code>.`,
+          ],
+        },
+      },
+      {
+        name: "fontSize",
+        category: "Styling",
+        value: 19,
+        description: {
+          markdown: true,
+          arr: [`Sets the font size (in pixels) used for tick labels.`],
+        },
+      },
+      {
+        name: "strokeWidth",
+        category: "Styling",
+        value: 2,
+        description: {
+          markdown: true,
+          arr: [`Sets the stroke width (in pixels) used for tick marks/gridlines.`],
+        },
+      },
+      {
+        name: "showGridlines",
+        category: "Styling",
+        value: false,
+        description: {
+          markdown: true,
+          arr: [`Set to <code>true</code> to show gridlines extending from each tick.`],
+        },
+      },
+      {
+        name: "showTickMarks",
+        category: "Styling",
+        value: false,
+        description: {
+          markdown: true,
+          arr: [`Set to <code>true</code> to show short tick marks at each tick.`],
+        },
+      },
+      {
+        name: "markerRadius",
+        category: "Styling",
+        value: 0,
+        description: {
+          markdown: true,
+          arr: [
+            `Adds extra space at the start of the axis line to accommodate a marker radius (e.g. for a circular axis end marker).`,
+          ],
+        },
       },
       {
         name: "labelFormatter",
-        category: "formattingTick",
-        // isRequired: false, // optional—default is false
-        value: function (tick, index) {
+        category: "Formatting",
+        value: function (tick, index, ticksArrayLength) {
           // You can swap this to a currency or % if preferred.
           return `${tick}`;
         },
         functionElements: {
-          functionAsString: `function labelFormatter(tick, index) { return \`\${tick}\`; }`,
+          functionAsString: `function labelFormatter(tick, index, ticksArrayLength) { return \`\${tick}\`; }`,
         },
         description: {
           markdown: true,
           arr: [
-            'Optional function: <code>(tick: number, index: number) => string</code>. Example: <code>function labelFormatter(tick) {return \`£${Number(tick).toLocaleString("en-GB")}`\;\}</code>',
+            `Optional function: <code>(tick: number, index: number, ticksArrayLength: number) => string | number</code>, passed through to the <code>Ticks</code> child component to format each tick label.`,
+          ],
+        },
+      },
+      {
+        name: "scale",
+        category: "Advanced (currently unused)",
+        isProp: false,
+        description: {
+          markdown: true,
+          arr: [
+            `A d3 continuous scale (e.g. from <code>d3-scale</code>). Accepted by the component's type definition but not currently referenced within its logic.`,
+          ],
+        },
+      },
+      {
+        name: "domain",
+        category: "Advanced (currently unused)",
+        value: [0, 100],
+        description: {
+          markdown: true,
+          arr: [
+            `A <code>[min, max]</code> tuple. Accepted by the component's type definition but not currently referenced within its logic.`,
+          ],
+        },
+      },
+      {
+        name: "range",
+        category: "Advanced (currently unused)",
+        value: [0, 100],
+        description: {
+          markdown: true,
+          arr: [
+            `A <code>[min, max]</code> tuple. Accepted by the component's type definition but not currently referenced within its logic.`,
           ],
         },
       },
@@ -316,56 +510,13 @@
    *  &&     The getValue() function can be helpful for deriving props based on the value of $state() prop.
    */
 
-  let chartWidth = $derived(
-    demoScreenWidth - getValue("paddingLeft") - getValue("paddingRight"),
-  );
-
-  let chartHeight = $derived(
-    getValue("svgHeight") - getValue("paddingTop") - getValue("paddingBottom"),
-  );
-
-  let xFunction = $derived(function (number) {
-    return {
-      "scaleLinear()": scaleLinear(),
-      "scaleLog()": scaleLog(),
-      "scaleTime()": scaleTime(),
-    }[getValue("xScaleType")]
-      .domain([Math.min(...ticksArray), Math.max(...ticksArray)])
-      .range([
-        0,
-        demoScreenWidth - getValue("paddingLeft") - getValue("paddingRight"),
-      ])(number);
-  });
-
-  let yFunction = $derived(function (number) {
-    return {
-      "scaleLinear()": scaleLinear(),
-      "scaleLog()": scaleLog(),
-      "scaleTime()": scaleTime(),
-    }[getValue("yScaleType")]
-      .domain([Math.min(...ticksArray), Math.max(...ticksArray)])
-      .range([
-        getValue("svgHeight") -
-          getValue("paddingTop") -
-          getValue("paddingBottom"),
-        0,
-      ])(number);
-  });
-
   let orientation = $derived({
     axis: getValue("orientationAxis"),
     position: getValue("orientationPosition"),
   });
 
-  let axisFunction = $derived(
-    orientation?.axis === "x" ? xFunction : yFunction,
-  );
-
   let derivedParametersObject = $derived({
-    chartWidth,
-    chartHeight,
     orientation,
-    axisFunction,
   });
 
   /**
@@ -457,14 +608,15 @@
  -->
 {#snippet Component()}
   <div>
-    <svg width="100%" height={getValue("svgHeight")}>
-      <g
-        transform="translate({getValue('paddingLeft')},{getValue(
-          'paddingTop',
-        )})"
-      >
+    <svg
+      width="100%"
+      height={getValue("chartHeight") + 60}
+      viewBox="0 0 {getValue('chartWidth') + 60} {getValue('chartHeight') +
+        60}"
+    >
+      <g transform="translate(30,30)">
         {#key parametersObject}
-          <Axis {...parametersObject} bind:ticksArray></Axis>
+          <Axis {...parametersObject} bind:ticksArray bind:axisDomain></Axis>
         {/key}
       </g>
     </svg>

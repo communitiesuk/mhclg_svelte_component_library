@@ -278,6 +278,17 @@
         value:
           "https://www.nationalarchives.gov.uk/information-management/re-using-public-sector-information/uk-government-licensing-framework/crown-copyright/",
       },
+      {
+        name: "removeCopyrightPadding",
+        category: "Styling",
+        value: false,
+        description: {
+          markdown: true,
+          arr: [
+            `Set to <code>true</code> to remove the default padding above the copyright notice.`,
+          ],
+        },
+      },
     ]),
   );
 

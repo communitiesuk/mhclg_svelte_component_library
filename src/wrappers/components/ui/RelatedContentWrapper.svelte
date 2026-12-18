@@ -279,6 +279,15 @@
           ],
         },
       },
+      {
+        name: "marginBottom",
+        category: "Behaviour",
+        value: "60px",
+        description: {
+          markdown: true,
+          arr: [`Sets the bottom margin of the component.`],
+        },
+      },
     ]),
   );
 

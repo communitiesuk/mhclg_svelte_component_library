@@ -291,6 +291,17 @@
         },
         rows: 1,
       },
+      {
+        name: "includeCrest",
+        category: "Content",
+        value: true,
+        description: {
+          markdown: true,
+          arr: [
+            `Set to <code>false</code> to hide the GOV.UK crest icon within the header.`,
+          ],
+        },
+      },
     ]),
   );
 
